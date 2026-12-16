@@ -31,6 +31,7 @@
     "CombatRollHudMixin",
     "SpatialGuiClientCompatMixin",
     "SpatialGuiMouseCompatMixin",
+    "FieldGuideActionButtonsMixin",
     "TMRVStationOutputsMixin",
     "TMRVStationRecipesMixin",
     "TMRVRecipeViewerNavigationMixin"

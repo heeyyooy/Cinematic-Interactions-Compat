@@ -112,7 +112,15 @@ public final class TMRVCraftingCompatHooks {
             Class<?> emiApi = Class.forName("dev.emi.emi.api.EmiApi", true, loader);
             Class<?> emiStackType = Class.forName("dev.emi.emi.api.stack.EmiStack", true, loader);
             Object emiStack = invokeStatic(emiStackType, "of", stack);
+            Object previousScreen = Minecraft.getInstance().screen;
+            LOGGER.info("[CinematicCompat] Opening EMI {} page for '{}'.",
+                    uses ? "uses" : "recipes", stack.getHoverName().getString());
             invokeStatic(emiApi, uses ? "displayUses" : "displayRecipes", emiStack);
+            Object currentScreen = Minecraft.getInstance().screen;
+            LOGGER.info("[CinematicCompat] EMI {} request finished; screen changed: {} ({} -> {}).",
+                    uses ? "uses" : "recipes", previousScreen != currentScreen,
+                    previousScreen == null ? "null" : previousScreen.getClass().getName(),
+                    currentScreen == null ? "null" : currentScreen.getClass().getName());
             return true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             warnOnce("Could not open the native EMI recipe page from the field guide.", exception);
@@ -339,7 +347,14 @@ public final class TMRVCraftingCompatHooks {
 
     private static void openRecipe(ClassLoader loader, Object recipe) throws ReflectiveOperationException {
         Class<?> emiApi = Class.forName("dev.emi.emi.api.EmiApi", true, loader);
+        Object previousScreen = Minecraft.getInstance().screen;
+        LOGGER.info("[CinematicCompat] Opening EMI recipe '{}' from the field guide.", recipeId(recipe));
         invokeStatic(emiApi, "displayRecipe", recipe);
+        Object currentScreen = Minecraft.getInstance().screen;
+        LOGGER.info("[CinematicCompat] EMI recipe request finished; screen changed: {} ({} -> {}).",
+                previousScreen != currentScreen,
+                previousScreen == null ? "null" : previousScreen.getClass().getName(),
+                currentScreen == null ? "null" : currentScreen.getClass().getName());
     }
 
     private static Object invokeStatic(Class<?> type, String name, Object... args) throws ReflectiveOperationException {
