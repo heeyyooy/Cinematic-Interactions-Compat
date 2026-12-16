@@ -28,7 +28,9 @@
     "CarvedShelfBooksMixin",
     "CarvedShelfModelsMixin",
     "CarvedOpenBookTextureMixin",
-    "CombatRollHudMixin"
+    "CombatRollHudMixin",
+    "SpatialGuiClientCompatMixin",
+    "SpatialGuiMouseCompatMixin"
   ],
   "injectors": {
     "defaultRequire": 1

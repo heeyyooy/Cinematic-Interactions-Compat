@@ -62,5 +62,12 @@ versionRange = "[1.0.0,)"
 ordering = "AFTER"
 side = "CLIENT"
 
+[[dependencies.cinematiccompat]]
+modId = "spatial_gui"
+type = "optional"
+versionRange = "[1.13.2,)"
+ordering = "AFTER"
+side = "CLIENT"
+
 [[mixins]]
 config = "cinematiccompat.mixins.json"

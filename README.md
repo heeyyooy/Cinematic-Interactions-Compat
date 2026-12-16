@@ -14,6 +14,7 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Caverns & Chasms** — Bejeweled Anvil.
 - **Amendments** — lectern compatibility.
 - **Combat Roll** — hides its cooldown HUD widget while a Cinematic Interactions station scene is active.
+- **Spatial GUI 1.13.2+** — compatibility for the internal scene screen and ALT free-look mouse capture; normal inventory and container screens remain handled by Spatial GUI.
 
 All mods except Cinematic Interactions are optional. Install only the integrations you need. Compatibility is intended for Minecraft 1.21.1 and NeoForge 21.1.x.
 
@@ -26,6 +27,10 @@ Easy Anvils can remain installed alongside Goety. Its block conversion targets v
 ### Combat Roll
 
 When Combat Roll is installed, its cooldown indicator and keybind HUD are hidden during any active Cinematic Interactions scene. The rest of the Minecraft HUD remains visible, and Combat Roll's HUD returns when the scene ends.
+
+### Spatial GUI
+
+With Spatial GUI 1.13.2 or newer installed, its screen renderer skips Cinematic Interactions' internal `SceneScreen`. While ALT free-look is active, the addon also prevents Spatial GUI from releasing the mouse. This preserves the hidden cursor and unrestricted 360-degree camera rotation without disabling Spatial GUI for normal inventories or containers.
 
 ## Build
 
@@ -67,6 +72,7 @@ MIT. See [LICENSE](LICENSE).
 - **Caverns & Chasms** — украшенная наковальня.
 - **Amendments** — совместимость с кафедрами.
 - **Combat Roll** — скрытие индикатора перезарядки и клавиши переката на время активной сцены Cinematic Interactions.
+- **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
 
 Все перечисленные моды, кроме Cinematic Interactions, необязательны. Устанавливайте только нужные интеграции. Совместимость рассчитана на Minecraft 1.21.1 и NeoForge 21.1.x.
 
@@ -79,6 +85,10 @@ Easy Anvils можно устанавливать одновременно с Go
 ### Combat Roll
 
 Если установлен Combat Roll, индикатор перекатов и подсказка клавиши скрываются на время любой активной сцены Cinematic Interactions. Остальные элементы HUD Minecraft остаются видимыми. После завершения сцены HUD Combat Roll возвращается.
+
+### Spatial GUI
+
+При установленном Spatial GUI 1.13.2 или новее его система отображения не перехватывает внутренний `SceneScreen` Cinematic Interactions. Во время свободного обзора через ALT аддон также не позволяет Spatial GUI освобождать мышь. Курсор остаётся скрытым, а камера вращается на 360 градусов без ограничения краями экрана. Обычные инвентари и контейнеры продолжают работать через Spatial GUI.
 
 ## Сборка
 
