@@ -30,7 +30,8 @@
     "CarvedOpenBookTextureMixin",
     "CombatRollHudMixin",
     "SpatialGuiClientCompatMixin",
-    "SpatialGuiMouseCompatMixin"
+    "SpatialGuiMouseCompatMixin",
+    "TMRVCraftingRecipeCategoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

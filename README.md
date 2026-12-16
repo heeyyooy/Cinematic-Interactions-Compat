@@ -15,6 +15,7 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Amendments** — lectern compatibility.
 - **Combat Roll** — hides its cooldown HUD widget while a Cinematic Interactions station scene is active.
 - **Spatial GUI 1.13.2+** — compatibility for the internal scene screen and ALT free-look mouse capture; normal inventory and container screens remain handled by Spatial GUI.
+- **EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+** — keeps the Cinematic Interactions field guide populated with vanilla crafting-table recipes when using EMI through TMRV's JEI compatibility API.
 
 All mods except Cinematic Interactions are optional. Install only the integrations you need. Compatibility is intended for Minecraft 1.21.1 and NeoForge 21.1.x.
 
@@ -31,6 +32,10 @@ When Combat Roll is installed, its cooldown indicator and keybind HUD are hidden
 ### Spatial GUI
 
 With Spatial GUI 1.13.2 or newer installed, its screen renderer skips Cinematic Interactions' internal `SceneScreen`. While ALT free-look is active, the addon also prevents Spatial GUI from releasing the mouse. This preserves the hidden cursor and unrestricted 360-degree camera rotation without disabling Spatial GUI for normal inventories or containers.
+
+### EMI and TooManyRecipeViewers
+
+With EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+ installed, the addon provides a TMRV-specific fallback for the vanilla crafting-table category. This keeps vanilla crafting outputs and their JEI-compatible recipe layouts available in Cinematic Interactions' in-scene field guide. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup.
 
 ## Build
 
@@ -73,6 +78,7 @@ MIT. See [LICENSE](LICENSE).
 - **Amendments** — совместимость с кафедрами.
 - **Combat Roll** — скрытие индикатора перезарядки и клавиши переката на время активной сцены Cinematic Interactions.
 - **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
+- **EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
 
 Все перечисленные моды, кроме Cinematic Interactions, необязательны. Устанавливайте только нужные интеграции. Совместимость рассчитана на Minecraft 1.21.1 и NeoForge 21.1.x.
 
@@ -89,6 +95,10 @@ Easy Anvils можно устанавливать одновременно с Go
 ### Spatial GUI
 
 При установленном Spatial GUI 1.13.2 или новее его система отображения не перехватывает внутренний `SceneScreen` Cinematic Interactions. Во время свободного обзора через ALT аддон также не позволяет Spatial GUI освобождать мышь. Курсор остаётся скрытым, а камера вращается на 360 градусов без ограничения краями экрана. Обычные инвентари и контейнеры продолжают работать через Spatial GUI.
+
+### EMI и TooManyRecipeViewers
+
+При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+ аддон добавляет резервную обработку стандартной категории верстака. Благодаря этому список результатов крафта и JEI-совместимые макеты рецептов остаются доступными в полевом справочнике Cinematic Interactions. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется.
 
 ## Сборка
 
