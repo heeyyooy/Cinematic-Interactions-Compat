@@ -29,12 +29,12 @@ public abstract class FieldGuideActionButtonsMixin {
     }
 
     @Shadow(remap = false)
-    private int lx(double mouseX) {
+    private double lx(double mouseX) {
         throw new AssertionError();
     }
 
     @Shadow(remap = false)
-    private int ly(double mouseY) {
+    private double ly(double mouseY) {
         throw new AssertionError();
     }
 
@@ -55,8 +55,8 @@ public abstract class FieldGuideActionButtonsMixin {
             return;
         }
 
-        int mx = lx(mouseX);
-        int my = ly(mouseY);
+        int mx = (int) lx(mouseX);
+        int my = (int) ly(mouseY);
         for (Object recipeButton : recipeButtons()) {
             try {
                 int x = readInt(recipeButton, "x");
