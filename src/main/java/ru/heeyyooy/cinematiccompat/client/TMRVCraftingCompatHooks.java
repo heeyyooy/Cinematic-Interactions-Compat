@@ -90,7 +90,10 @@ public final class TMRVCraftingCompatHooks {
                 if (!(streamObject instanceof Stream<?> stream)) continue;
 
                 try (stream) {
-                    stream.forEach(recipe -> collectOutputs(recipeManager, category, recipe, outputs, loader));
+                    var iterator = stream.iterator();
+                    while (iterator.hasNext()) {
+                        collectOutputs(recipeManager, category, iterator.next(), outputs, loader);
+                    }
                 }
             }
 
@@ -187,6 +190,9 @@ public final class TMRVCraftingCompatHooks {
         if (target == null) throw new IllegalStateException("Cannot invoke " + name + " on null");
         Method method = findMethod(target.getClass(), name, args);
         if (method == null) throw new NoSuchMethodException(target.getClass().getName() + "." + name);
+        if (!method.canAccess(target) && !method.trySetAccessible()) {
+            throw new IllegalAccessException("Cannot access " + target.getClass().getName() + "." + name);
+        }
         return method.invoke(target, args);
     }
 
