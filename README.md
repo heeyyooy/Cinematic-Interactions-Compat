@@ -35,7 +35,7 @@ With Spatial GUI 1.13.2 or newer installed, its screen renderer skips Cinematic 
 
 ### EMI and TooManyRecipeViewers
 
-With EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+ installed, the addon provides a TMRV-specific fallback for the vanilla crafting-table category. This keeps vanilla crafting outputs and their JEI-compatible recipe layouts available in Cinematic Interactions' in-scene field guide. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup.
+With EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+ installed, the addon uses a catalyst-focused lookup for the field guide's initial output list (TMRV returns no results for empty-focus lookups) and provides a fallback for the vanilla crafting-table category. This keeps outputs and JEI-compatible recipe layouts available in Cinematic Interactions' in-scene field guide. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup.
 
 ## Build
 
@@ -98,7 +98,7 @@ Easy Anvils можно устанавливать одновременно с Go
 
 ### EMI и TooManyRecipeViewers
 
-При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+ аддон добавляет резервную обработку стандартной категории верстака. Благодаря этому список результатов крафта и JEI-совместимые макеты рецептов остаются доступными в полевом справочнике Cinematic Interactions. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется.
+При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+ аддон запрашивает начальный список с фокусом на блоке (TMRV не возвращает результаты для пустого фокуса) и добавляет резервную обработку стандартной категории верстака. Благодаря этому список результатов крафта и JEI-совместимые макеты рецептов остаются доступными в полевом справочнике Cinematic Interactions. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется.
 
 ## Сборка
 
