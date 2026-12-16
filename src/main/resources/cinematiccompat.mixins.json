@@ -31,8 +31,9 @@
     "CombatRollHudMixin",
     "SpatialGuiClientCompatMixin",
     "SpatialGuiMouseCompatMixin",
-    "TMRVCraftingRecipeCategoryMixin",
-    "TMRVStationOutputsMixin"
+    "TMRVStationOutputsMixin",
+    "TMRVStationRecipesMixin",
+    "TMRVRecipeViewerNavigationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

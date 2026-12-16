@@ -1,29 +1,37 @@
 package ru.heeyyooy.cinematiccompat.client;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.fml.ModList;
 import org.slf4j.Logger;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
- * Compatibility bridge for TMRV's JEI API shim over EMI.
+ * Native EMI bridge for Cinematic Interactions' field guide.
  *
- * TMRV's IRecipeLookup returns no results for an empty focus group. Cinematic Interactions' field guide asks
- * for station outputs with an empty focus, so its initial result list is empty even when EMI has recipes.
- * Querying with the block as a CATALYST focus restores the intended JEI semantics.
+ * TMRV's JEI API can expose EMI ingredients and search results, but its recipe lookup converts EMI recipes back to
+ * JEI recipe objects. Recipes created natively by EMI have no JEI recipe object, so the JEI lookup returns null.
+ * This bridge queries EMI's recipe manager directly and supplies small in-book recipe cards through CI's
+ * RecipeViewer.StationRecipe interface. No EMI/TMRV types are linked at class load time.
  */
 public final class TMRVCraftingCompatHooks {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_OUTPUTS = 4000;
+    private static final int RECIPE_WIDTH = 116;
+    private static final int RECIPE_HEIGHT = 64;
     private static boolean warned;
 
     private TMRVCraftingCompatHooks() {
@@ -34,161 +42,275 @@ public final class TMRVCraftingCompatHooks {
     }
 
     /**
-     * Adds JEI's vanilla crafting category if the catalyst lookup omitted it for the vanilla crafting table.
-     * Reflection keeps all EMI/TMRV/JEI classes optional.
+     * Returns null when EMI/TMRV is absent or its API is unavailable. An empty list is a valid result:
+     * it means EMI was queried successfully and this station has no registered recipes.
      */
-    public static List<?> includeCraftingCategory(Object jeiViewer, ItemStack station, List<?> categories) {
-        if (jeiViewer == null || station == null || categories == null
-                || !station.is(Items.CRAFTING_TABLE) || !isTMRVInstalled()) {
-            return categories;
+    public static List<ItemStack> stationOutputs(Object jeiViewer, ItemStack station) {
+        if (station == null || station.isEmpty() || !isTMRVInstalled()) {
+            return null;
         }
-
         try {
-            ClassLoader loader = jeiViewer.getClass().getClassLoader();
-            Object recipeManager = recipeManager(jeiViewer, loader);
-            Class<?> recipeTypesClass = Class.forName("mezz.jei.api.constants.RecipeTypes", false, loader);
-            Object craftingType = recipeTypesClass.getField("CRAFTING").get(null);
-            Object category = invoke(recipeManager, "getRecipeCategory", craftingType);
-            if (category == null || containsCategory(categories, category)) {
-                return categories;
+            List<ItemStack> outputs = new ArrayList<>();
+            for (RecipeRef ref : stationRecipes(station)) {
+                Object recipeOutputs = invoke(ref.recipe(), "getOutputs");
+                if (!(recipeOutputs instanceof Iterable<?> iterable)) continue;
+                for (Object emiStack : iterable) {
+                    ItemStack stack = itemStack(emiStack);
+                    if (stack.isEmpty()) continue;
+                    addUnique(outputs, stack);
+                    if (outputs.size() >= MAX_OUTPUTS) break;
+                }
+                if (outputs.size() >= MAX_OUTPUTS) break;
             }
-
-            List<Object> expanded = new ArrayList<>(categories);
-            expanded.add(category);
-            LOGGER.debug("[CinematicCompat] Added JEI crafting category fallback for EMI/TMRV.");
-            return expanded;
+            outputs.sort(Comparator.comparing(stack -> stack.getHoverName().getString()));
+            LOGGER.debug("[CinematicCompat] EMI field guide found {} output item(s) for {}.",
+                    outputs.size(), station.getHoverName().getString());
+            return List.copyOf(outputs);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
-            warnOnce("Could not add the vanilla crafting category to the EMI/TMRV field guide.", exception);
-            return categories;
+            warnOnce("Could not read station outputs from the EMI recipe manager.", exception);
+            return null;
         }
     }
 
     /**
-     * Rebuilds the field guide's output list using a non-empty catalyst focus. Returns null when TMRV is not installed
-     * or when its runtime API is unavailable, allowing Cinematic Interactions to use its original JEI path.
+     * Supplies native EMI recipes as Cinematic Interactions StationRecipe objects, so the book can draw them itself.
+     * The old JEI/TMRV path remains available as a fallback if reflection or an EMI method is unavailable.
      */
-    public static List<ItemStack> stationOutputs(Object jeiViewer, ItemStack station) {
-        if (jeiViewer == null || station == null || station.isEmpty() || !isTMRVInstalled()) {
+    public static List<?> stationRecipeCards(Object jeiViewer, ItemStack station, ItemStack output) {
+        if (station == null || station.isEmpty() || output == null || output.isEmpty() || !isTMRVInstalled()) {
             return null;
         }
-
         try {
-            ClassLoader loader = jeiViewer.getClass().getClassLoader();
-            Object runtime = jeiRuntime(jeiViewer);
-            Object recipeManager = recipeManager(jeiViewer, loader);
-            Object catalystFocus = createCatalystFocus(runtime, station, loader);
-            List<?> categories = stationCategories(jeiViewer, station);
+            ClassLoader loader = jeiViewer != null ? jeiViewer.getClass().getClassLoader()
+                    : TMRVCraftingCompatHooks.class.getClassLoader();
+            Class<?> stationRecipeType = Class.forName(
+                    "dev.dyslexic.cinematic.client.guide.RecipeViewer$StationRecipe", false, loader);
 
-            List<ItemStack> outputs = new ArrayList<>();
-            for (Object category : categories) {
-                if (outputs.size() >= MAX_OUTPUTS) break;
-                Object recipeType = invoke(category, "getRecipeType");
-                Object lookup = invoke(recipeManager, "createRecipeLookup", recipeType);
-                invoke(lookup, "limitFocus", List.of(catalystFocus));
+            List<Object> cards = new ArrayList<>();
+            for (RecipeRef ref : stationRecipes(station)) {
+                if (!hasOutput(ref.recipe(), output)) continue;
+                cards.add(createRecipeCard(stationRecipeType, loader, ref));
+            }
+            LOGGER.debug("[CinematicCompat] EMI field guide found {} recipe card(s) for {} at {}.",
+                    cards.size(), output.getHoverName().getString(), station.getHoverName().getString());
+            return List.copyOf(cards);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            warnOnce("Could not create native EMI recipe cards for the field guide.", exception);
+            return null;
+        }
+    }
 
-                Object streamObject = invoke(lookup, "get");
-                if (!(streamObject instanceof Stream<?> stream)) continue;
+    /** Opens the requested EMI page instead of TMRV's JEI lookup, which cannot return native EMI recipe objects. */
+    public static boolean showEmiPage(Object jeiViewer, ItemStack stack, boolean uses) {
+        if (stack == null || stack.isEmpty() || !isTMRVInstalled()) return false;
+        try {
+            ClassLoader loader = jeiViewer != null ? jeiViewer.getClass().getClassLoader()
+                    : TMRVCraftingCompatHooks.class.getClassLoader();
+            Class<?> emiApi = Class.forName("dev.emi.emi.api.EmiApi", true, loader);
+            Class<?> emiStackType = Class.forName("dev.emi.emi.api.stack.EmiStack", true, loader);
+            Object emiStack = invokeStatic(emiStackType, "of", stack);
+            invokeStatic(emiApi, uses ? "displayUses" : "displayRecipes", emiStack);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            warnOnce("Could not open the native EMI recipe page from the field guide.", exception);
+            return false;
+        }
+    }
 
-                try (stream) {
-                    var iterator = stream.iterator();
-                    while (iterator.hasNext()) {
-                        collectOutputs(recipeManager, category, iterator.next(), outputs, loader);
+    private record RecipeRef(Object category, Object recipe) {
+    }
+
+    private static List<RecipeRef> stationRecipes(ItemStack station) throws ReflectiveOperationException {
+        ClassLoader loader = TMRVCraftingCompatHooks.class.getClassLoader();
+        Class<?> emiApi = Class.forName("dev.emi.emi.api.EmiApi", true, loader);
+        Object manager = invokeStatic(emiApi, "getRecipeManager");
+        Object categories = invoke(manager, "getCategories");
+        if (!(categories instanceof Iterable<?> iterable)) {
+            throw new IllegalStateException("EMI recipe manager returned no category collection");
+        }
+
+        List<RecipeRef> recipes = new ArrayList<>();
+        for (Object category : iterable) {
+            if (!usesStation(manager, category, station)) continue;
+            Object entries = invoke(manager, "getRecipes", category);
+            if (!(entries instanceof Iterable<?> recipeIterable)) continue;
+            for (Object recipe : recipeIterable) {
+                recipes.add(new RecipeRef(category, recipe));
+            }
+        }
+        return recipes;
+    }
+
+    private static boolean usesStation(Object manager, Object category, ItemStack station)
+            throws ReflectiveOperationException {
+        Object workstations = invoke(manager, "getWorkstations", category);
+        if (workstations instanceof Iterable<?> iterable) {
+            for (Object workstation : iterable) {
+                Object stacks = invoke(workstation, "getEmiStacks");
+                if (!(stacks instanceof Iterable<?> stackIterable)) continue;
+                for (Object emiStack : stackIterable) {
+                    ItemStack workstationStack = itemStack(emiStack);
+                    if (!workstationStack.isEmpty()
+                            && ItemStack.isSameItemSameComponents(workstationStack, station)) {
+                        return true;
                     }
                 }
             }
+        }
 
-            outputs.sort(Comparator.comparing(stack -> stack.getHoverName().getString()));
-            return List.copyOf(outputs);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
-            warnOnce("Could not query EMI/TMRV station recipes with a catalyst focus.", exception);
+        // Some EMI versions omit the vanilla crafting-table workstation from the workstation list while retaining
+        // the canonical crafting category. Keep vanilla crafting recipes visible in that case.
+        if (station.is(Items.CRAFTING_TABLE)) {
+            Object id = invoke(category, "getId");
+            if (id instanceof ResourceLocation location
+                    && location.equals(ResourceLocation.withDefaultNamespace("crafting"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasOutput(Object recipe, ItemStack wanted) throws ReflectiveOperationException {
+        Object outputs = invoke(recipe, "getOutputs");
+        if (!(outputs instanceof Iterable<?> iterable)) return false;
+        for (Object emiStack : iterable) {
+            ItemStack actual = itemStack(emiStack);
+            if (!actual.isEmpty() && ItemStack.isSameItemSameComponents(actual, wanted)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void addUnique(List<ItemStack> outputs, ItemStack stack) {
+        for (ItemStack existing : outputs) {
+            if (ItemStack.isSameItemSameComponents(existing, stack)) return;
+        }
+        outputs.add(stack.copyWithCount(1));
+    }
+
+    private static ItemStack itemStack(Object emiStack) throws ReflectiveOperationException {
+        if (emiStack == null) return ItemStack.EMPTY;
+        Object result = invoke(emiStack, "getItemStack");
+        return result instanceof ItemStack stack ? stack : ItemStack.EMPTY;
+    }
+
+    private static Object createRecipeCard(Class<?> stationRecipeType, ClassLoader loader, RecipeRef ref) {
+        InvocationHandler handler = (proxy, method, args) -> switch (method.getName()) {
+            case "category" -> categoryName(ref.category());
+            case "recipeId" -> recipeId(ref.recipe());
+            case "inputs" -> recipeInputs(ref.recipe());
+            case "width" -> RECIPE_WIDTH;
+            case "height" -> RECIPE_HEIGHT;
+            case "draw" -> {
+                drawRecipe((GuiGraphics) args[0], (Integer) args[1], (Integer) args[2], ref.recipe());
+                yield null;
+            }
+            case "open" -> {
+                openRecipe(loader, ref.recipe());
+                yield null;
+            }
+            case "toString" -> "EMI StationRecipe[" + recipeId(ref.recipe()) + "]";
+            case "hashCode" -> System.identityHashCode(proxy);
+            case "equals" -> proxy == args[0];
+            default -> throw new UnsupportedOperationException("Unsupported StationRecipe method: " + method.getName());
+        };
+        return Proxy.newProxyInstance(loader, new Class<?>[]{stationRecipeType}, handler);
+    }
+
+    private static Component categoryName(Object category) {
+        try {
+            Object name = invoke(category, "getName");
+            if (name instanceof Component component) return component;
+            return Component.literal(String.valueOf(name));
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            return Component.literal("Crafting");
+        }
+    }
+
+    private static ResourceLocation recipeId(Object recipe) {
+        try {
+            Object id = invoke(recipe, "getId");
+            return id instanceof ResourceLocation location ? location : null;
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             return null;
         }
     }
 
-    private static void collectOutputs(
-            Object recipeManager, Object category, Object recipe, List<ItemStack> outputs, ClassLoader loader)
-            throws ReflectiveOperationException {
-        if (outputs.size() >= MAX_OUTPUTS) return;
-
-        Object ingredients = invoke(recipeManager, "getRecipeIngredients", category, recipe);
-        Class<?> roleClass = Class.forName("mezz.jei.api.recipe.RecipeIngredientRole", false, loader);
-        Object outputRole = enumValue(roleClass, "OUTPUT");
-        Object outputIngredients = invoke(ingredients, "getIngredients", outputRole);
-        if (!(outputIngredients instanceof Iterable<?> iterable)) return;
-
-        for (Object ingredient : iterable) {
-            if (outputs.size() >= MAX_OUTPUTS) break;
-            Object stackValue = invoke(ingredient, "getItemStack");
-            if (!(stackValue instanceof Optional<?> optional) || optional.isEmpty()
-                    || !(optional.get() instanceof ItemStack stack) || stack.isEmpty()) {
-                continue;
+    private static List<ItemStack> recipeInputs(Object recipe) {
+        try {
+            Object inputs = invoke(recipe, "getInputs");
+            if (!(inputs instanceof Iterable<?> iterable)) return List.of();
+            List<ItemStack> stacks = new ArrayList<>();
+            for (Object ingredient : iterable) {
+                Object choices = invoke(ingredient, "getEmiStacks");
+                ItemStack first = ItemStack.EMPTY;
+                if (choices instanceof Iterable<?> choicesIterable) {
+                    for (Object choice : choicesIterable) {
+                        first = itemStack(choice);
+                        if (!first.isEmpty()) break;
+                    }
+                }
+                stacks.add(first.isEmpty() ? ItemStack.EMPTY : first.copy());
             }
+            return List.copyOf(stacks);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            warnOnce("Could not read EMI recipe input ingredients.", exception);
+            return List.of();
+        }
+    }
 
-            boolean duplicate = outputs.stream().anyMatch(existing ->
-                    ItemStack.isSameItemSameComponents(existing, stack));
-            if (!duplicate) {
-                outputs.add(stack.copyWithCount(1));
+    private static void drawRecipe(GuiGraphics graphics, int x, int y, Object recipe) {
+        List<ItemStack> inputs = recipeInputs(recipe);
+        for (int slot = 0; slot < 9; slot++) {
+            int sx = x + (slot % 3) * 18;
+            int sy = y + (slot / 3) * 18;
+            drawSlot(graphics, slot < inputs.size() ? inputs.get(slot) : ItemStack.EMPTY, sx, sy);
+        }
+
+        graphics.drawString(Minecraft.getInstance().font, "→", x + 61, y + 25, 0xFF493A2C, false);
+
+        ItemStack output = ItemStack.EMPTY;
+        try {
+            Object values = invoke(recipe, "getOutputs");
+            if (values instanceof Iterable<?> iterable) {
+                for (Object value : iterable) {
+                    output = itemStack(value);
+                    if (!output.isEmpty()) break;
+                }
             }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            warnOnce("Could not render the EMI recipe output stack.", exception);
+        }
+        drawSlot(graphics, output, x + 91, y + 22);
+    }
+
+    private static void drawSlot(GuiGraphics graphics, ItemStack stack, int x, int y) {
+        graphics.fill(x, y, x + 18, y + 18, 0xFFB8AA90);
+        graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFFEEE5D2);
+        if (!stack.isEmpty()) {
+            graphics.renderItem(stack, x + 1, y + 1);
+            graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x + 1, y + 1);
         }
     }
 
-    private static List<?> stationCategories(Object jeiViewer, ItemStack station) throws ReflectiveOperationException {
-        Method method = findDeclaredMethod(jeiViewer.getClass(), "stationCategories", ItemStack.class);
-        if (method == null || !method.trySetAccessible()) {
-            throw new NoSuchMethodException("JeiRecipeViewer.stationCategories(ItemStack)");
+    private static void openRecipe(ClassLoader loader, Object recipe) throws ReflectiveOperationException {
+        Class<?> emiApi = Class.forName("dev.emi.emi.api.EmiApi", true, loader);
+        invokeStatic(emiApi, "displayRecipe", recipe);
+    }
+
+    private static Object invokeStatic(Class<?> type, String name, Object... args) throws ReflectiveOperationException {
+        Method method = findMethod(type, name, args, true);
+        if (method == null) throw new NoSuchMethodException(type.getName() + "." + name);
+        if (!method.canAccess(null) && !method.trySetAccessible()) {
+            throw new IllegalAccessException("Cannot access " + type.getName() + "." + name);
         }
-        Object result = method.invoke(jeiViewer, station);
-        return result instanceof List<?> list ? list : List.of();
-    }
-
-    private static Object jeiRuntime(Object jeiViewer) throws ReflectiveOperationException {
-        Field field = findField(jeiViewer.getClass(), "jei");
-        if (field == null || !field.trySetAccessible()) {
-            throw new NoSuchFieldException("JeiRecipeViewer.jei");
-        }
-        Object runtime = field.get(jeiViewer);
-        if (runtime == null) throw new IllegalStateException("JEI-compatible runtime is not ready");
-        return runtime;
-    }
-
-    private static Object recipeManager(Object jeiViewer, ClassLoader loader) throws ReflectiveOperationException {
-        Object runtime = jeiRuntime(jeiViewer);
-        Class<?> runtimeInterface = Class.forName("mezz.jei.api.runtime.IJeiRuntime", false, loader);
-        return runtimeInterface.getMethod("getRecipeManager").invoke(runtime);
-    }
-
-    private static Object createCatalystFocus(Object runtime, ItemStack station, ClassLoader loader)
-            throws ReflectiveOperationException {
-        Class<?> runtimeInterface = Class.forName("mezz.jei.api.runtime.IJeiRuntime", false, loader);
-        Object helpers = runtimeInterface.getMethod("getJeiHelpers").invoke(runtime);
-
-        Class<?> helpersInterface = Class.forName("mezz.jei.api.helpers.IJeiHelpers", false, loader);
-        Object focusFactory = helpersInterface.getMethod("getFocusFactory").invoke(helpers);
-
-        Class<?> roleClass = Class.forName("mezz.jei.api.recipe.RecipeIngredientRole", false, loader);
-        Object catalystRole = enumValue(roleClass, "CATALYST");
-        Class<?> vanillaTypesClass = Class.forName("mezz.jei.api.constants.VanillaTypes", false, loader);
-        Object itemStackType = vanillaTypesClass.getField("ITEM_STACK").get(null);
-        Class<?> focusFactoryInterface = Class.forName("mezz.jei.api.recipe.IFocusFactory", false, loader);
-
-        Method createFocus = focusFactoryInterface.getMethod(
-                "createFocus",
-                roleClass,
-                Class.forName("mezz.jei.api.ingredients.IIngredientType", false, loader),
-                Object.class
-        );
-        return createFocus.invoke(focusFactory, catalystRole, itemStackType, station);
-    }
-
-    private static Object enumValue(Class<?> enumClass, String name) {
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        Object value = Enum.valueOf((Class<? extends Enum>) enumClass.asSubclass(Enum.class), name);
-        return value;
+        return method.invoke(null, args);
     }
 
     private static Object invoke(Object target, String name, Object... args) throws ReflectiveOperationException {
         if (target == null) throw new IllegalStateException("Cannot invoke " + name + " on null");
-        Method method = findMethod(target.getClass(), name, args);
+        Method method = findMethod(target.getClass(), name, args, false);
         if (method == null) throw new NoSuchMethodException(target.getClass().getName() + "." + name);
         if (!method.canAccess(target) && !method.trySetAccessible()) {
             throw new IllegalAccessException("Cannot access " + target.getClass().getName() + "." + name);
@@ -196,20 +318,21 @@ public final class TMRVCraftingCompatHooks {
         return method.invoke(target, args);
     }
 
-    private static Method findMethod(Class<?> type, String name, Object... args) {
+    private static Method findMethod(Class<?> type, String name, Object[] args, boolean requireStatic) {
         for (Method method : type.getMethods()) {
-            if (matches(method, name, args)) return method;
+            if (matches(method, name, args, requireStatic)) return method;
         }
         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
             for (Method method : current.getDeclaredMethods()) {
-                if (matches(method, name, args) && method.trySetAccessible()) return method;
+                if (matches(method, name, args, requireStatic) && method.trySetAccessible()) return method;
             }
         }
         return null;
     }
 
-    private static boolean matches(Method method, String name, Object[] args) {
+    private static boolean matches(Method method, String name, Object[] args, boolean requireStatic) {
         if (!method.getName().equals(name) || method.getParameterCount() != args.length) return false;
+        if (requireStatic != Modifier.isStatic(method.getModifiers())) return false;
         Class<?>[] parameters = method.getParameterTypes();
         for (int i = 0; i < parameters.length; i++) {
             if (args[i] != null && !parameters[i].isAssignableFrom(args[i].getClass())) return false;
@@ -217,51 +340,9 @@ public final class TMRVCraftingCompatHooks {
         return true;
     }
 
-    private static Method findDeclaredMethod(Class<?> type, String name, Class<?>... parameters) {
-        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
-            try {
-                return current.getDeclaredMethod(name, parameters);
-            } catch (NoSuchMethodException ignored) {
-                // Continue up the hierarchy.
-            }
-        }
-        return null;
-    }
-
-    private static Field findField(Class<?> type, String name) {
-        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
-            try {
-                return current.getDeclaredField(name);
-            } catch (NoSuchFieldException ignored) {
-                // Continue up the hierarchy.
-            }
-        }
-        return null;
-    }
-
-    private static boolean containsCategory(List<?> categories, Object category) {
-        for (Object existing : categories) {
-            if (existing == category || sameRecipeType(existing, category)) return true;
-        }
-        return false;
-    }
-
-    private static boolean sameRecipeType(Object first, Object second) {
-        if (first == null || second == null) return false;
-        try {
-            Object firstType = invoke(first, "getRecipeType");
-            Object secondType = invoke(second, "getRecipeType");
-            Object firstUid = invoke(firstType, "getUid");
-            Object secondUid = invoke(secondType, "getUid");
-            return firstUid != null && firstUid.equals(secondUid);
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            return false;
-        }
-    }
-
     private static void warnOnce(String message, Throwable exception) {
         if (warned) return;
         warned = true;
-        LOGGER.warn("[CinematicCompat] " + message + " The original recipe lookup is left enabled.", exception);
+        LOGGER.warn("[CinematicCompat] " + message, exception);
     }
 }
