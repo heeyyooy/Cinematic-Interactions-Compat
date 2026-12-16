@@ -46,6 +46,9 @@ public final class TMRVCraftingCompatHooks {
      * it means EMI was queried successfully and this station has no registered recipes.
      */
     public static List<ItemStack> stationOutputs(Object jeiViewer, ItemStack station) {
+        LOGGER.info("[CinematicCompat] Field guide stationOutputs hook reached for '{}' (EMI loaded: {}, TMRV loaded: {}).",
+                station == null || station.isEmpty() ? "<empty>" : station.getHoverName().getString(),
+                ModList.get().isLoaded("emi"), ModList.get().isLoaded("toomanyrecipeviewers"));
         if (station == null || station.isEmpty() || !isTMRVInstalled()) {
             return null;
         }
@@ -130,15 +133,66 @@ public final class TMRVCraftingCompatHooks {
         }
 
         List<RecipeRef> recipes = new ArrayList<>();
+        int matchedCategories = 0;
         for (Object category : iterable) {
-            if (!usesStation(manager, category, station)) continue;
-            Object entries = invoke(manager, "getRecipes", category);
-            if (!(entries instanceof Iterable<?> recipeIterable)) continue;
-            for (Object recipe : recipeIterable) {
-                recipes.add(new RecipeRef(category, recipe));
+            boolean matches = false;
+
+            // Prefer a stable category-id mapping for vanilla workstations. This avoids depending on the
+            // workstation lookup bridge when asking for the standard crafting table.
+            try {
+                matches = matchesVanillaStationCategory(station, category);
+            } catch (ReflectiveOperationException | RuntimeException exception) {
+                LOGGER.debug("[CinematicCompat] Could not inspect EMI category id.", exception);
+            }
+
+            // Modded workstations are resolved through EMI's native workstation list.
+            if (!matches) {
+                try {
+                    matches = usesStation(manager, category, station);
+                } catch (ReflectiveOperationException | RuntimeException exception) {
+                    LOGGER.debug("[CinematicCompat] Could not inspect EMI workstations for one category.", exception);
+                }
+            }
+            if (!matches) continue;
+
+            matchedCategories++;
+            try {
+                Object entries = invoke(manager, "getRecipes", category);
+                if (entries instanceof Iterable<?> recipeIterable) {
+                    for (Object recipe : recipeIterable) {
+                        recipes.add(new RecipeRef(category, recipe));
+                    }
+                }
+            } catch (ReflectiveOperationException | RuntimeException exception) {
+                LOGGER.warn("[CinematicCompat] Could not read recipes for matched EMI category.", exception);
             }
         }
+
+        LOGGER.info("[CinematicCompat] EMI matched {} category(s) and returned {} recipe(s) for station '{}'.",
+                matchedCategories, recipes.size(), station.getHoverName().getString());
         return recipes;
+    }
+
+    private static boolean matchesVanillaStationCategory(ItemStack station, Object category)
+            throws ReflectiveOperationException {
+        String categoryId = String.valueOf(invoke(category, "getId"));
+
+        if (station.is(Items.CRAFTING_TABLE)) return categoryId.equals("minecraft:crafting");
+        if (station.is(Items.FURNACE)) return categoryId.equals("minecraft:smelting");
+        if (station.is(Items.BLAST_FURNACE)) return categoryId.equals("minecraft:blasting");
+        if (station.is(Items.SMOKER)) return categoryId.equals("minecraft:smoking");
+        if (station.is(Items.CAMPFIRE) || station.is(Items.SOUL_CAMPFIRE)) {
+            return categoryId.equals("minecraft:campfire_cooking");
+        }
+        if (station.is(Items.STONECUTTER)) return categoryId.equals("minecraft:stonecutting");
+        if (station.is(Items.SMITHING_TABLE)) return categoryId.equals("minecraft:smithing");
+        if (station.is(Items.ANVIL) || station.is(Items.CHIPPED_ANVIL) || station.is(Items.DAMAGED_ANVIL)) {
+            return categoryId.equals("emi:anvil_repairing");
+        }
+        if (station.is(Items.BREWING_STAND)) return categoryId.equals("minecraft:brewing");
+        if (station.is(Items.GRINDSTONE)) return categoryId.equals("emi:grinding");
+        if (station.is(Items.COMPOSTER)) return categoryId.equals("emi:composting");
+        return false;
     }
 
     private static boolean usesStation(Object manager, Object category, ItemStack station)
@@ -150,21 +204,10 @@ public final class TMRVCraftingCompatHooks {
                 if (!(stacks instanceof Iterable<?> stackIterable)) continue;
                 for (Object emiStack : stackIterable) {
                     ItemStack workstationStack = itemStack(emiStack);
-                    if (!workstationStack.isEmpty()
-                            && ItemStack.isSameItemSameComponents(workstationStack, station)) {
+                    if (!workstationStack.isEmpty() && ItemStack.isSameItem(workstationStack, station)) {
                         return true;
                     }
                 }
-            }
-        }
-
-        // Some EMI versions omit the vanilla crafting-table workstation from the workstation list while retaining
-        // the canonical crafting category. Keep vanilla crafting recipes visible in that case.
-        if (station.is(Items.CRAFTING_TABLE)) {
-            Object id = invoke(category, "getId");
-            if (id instanceof ResourceLocation location
-                    && location.equals(ResourceLocation.withDefaultNamespace("crafting"))) {
-                return true;
             }
         }
         return false;
