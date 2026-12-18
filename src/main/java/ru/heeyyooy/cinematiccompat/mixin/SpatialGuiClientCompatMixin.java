@@ -7,10 +7,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.heeyyooy.cinematiccompat.client.CinematicInputCompatHooks;
+import ru.heeyyooy.cinematiccompat.client.TMRVCraftingCompatHooks;
 
 /**
- * Keep Spatial GUI from taking over Cinematic Interactions' own scene overlay.
- * This only excludes SceneScreen; normal inventory and container screens remain eligible.
+ * Keep Spatial GUI from taking over Cinematic Interactions' scene overlay or
+ * the ordinary EMI recipe viewer screens opened from that scene.
  */
 @Pseudo
 @Mixin(targets = "org.tastytrash.spatialGUI.client.SpatialGUIClient", remap = false)
@@ -21,9 +22,10 @@ public abstract class SpatialGuiClientCompatMixin {
             cancellable = true,
             remap = false
     )
-    private static void cinematiccompat$excludeSceneScreen(
+    private static void cinematiccompat$excludeSceneAndEmiScreens(
             Screen screen, CallbackInfoReturnable<Boolean> cir) {
-        if (CinematicInputCompatHooks.isCinematicSceneScreen(screen)) {
+        if (CinematicInputCompatHooks.isCinematicSceneScreen(screen)
+                || TMRVCraftingCompatHooks.isEmiScreenOpening()) {
             cir.setReturnValue(false);
         }
     }

@@ -35,7 +35,8 @@
     "TMRVStationOutputsMixin",
     "TMRVStationRecipesMixin",
     "TMRVRecipeViewerNavigationMixin",
-    "CinematicSceneEmiScreenMixin"
+    "CinematicSceneEmiScreenMixin",
+    "CinematicEmiLabelsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
