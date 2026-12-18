@@ -50,7 +50,7 @@ On Windows, run `build.bat` or:
 The JAR is created in:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.0.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.1.jar
 ```
 
 Copy it to your Minecraft instance's `mods` folder together with Cinematic Interactions and any optional supported mods.
@@ -113,7 +113,7 @@ Easy Anvils можно устанавливать одновременно с Go
 Готовый JAR появится здесь:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.0.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.1.jar
 ```
 
 Скопируйте его в папку `mods` вашего клиента Minecraft вместе с Cinematic Interactions и нужными дополнительными модами.
