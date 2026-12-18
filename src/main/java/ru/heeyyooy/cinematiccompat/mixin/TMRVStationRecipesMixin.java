@@ -10,21 +10,25 @@ import ru.heeyyooy.cinematiccompat.client.TMRVCraftingCompatHooks;
 
 import java.util.List;
 
-/** Uses native EMI recipes for the selected item rather than TMRV's JEI-only recipe conversion. */
+/**
+ * Adds native EMI recipe cards to the original TMRV/JEI result instead of
+ * replacing categories that the standard viewer can already resolve.
+ */
 @Pseudo
 @Mixin(targets = "dev.dyslexic.cinematic.client.compat.jei.JeiRecipeViewer", remap = false)
 public abstract class TMRVStationRecipesMixin {
     @Inject(
             method = "stationRecipes(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;",
-            at = @At("HEAD"),
+            at = @At("RETURN"),
             cancellable = true,
             remap = false
     )
-    private void cinematiccompat$useNativeEmiRecipes(
+    private void cinematiccompat$mergeNativeEmiRecipes(
             ItemStack station, ItemStack output, CallbackInfoReturnable<List<?>> cir) {
-        List<?> cards = TMRVCraftingCompatHooks.stationRecipeCards(this, station, output);
-        if (cards != null) {
-            cir.setReturnValue(cards);
+        List<?> emiCards = TMRVCraftingCompatHooks.stationRecipeCards(this, station, output);
+        List<?> merged = TMRVCraftingCompatHooks.mergeStationRecipeCards(cir.getReturnValue(), emiCards);
+        if (merged != cir.getReturnValue()) {
+            cir.setReturnValue(merged);
         }
     }
 }
