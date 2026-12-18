@@ -10,21 +10,25 @@ import ru.heeyyooy.cinematiccompat.client.TMRVCraftingCompatHooks;
 
 import java.util.List;
 
-/** Uses a catalyst-focused lookup for the field guide's initial output list when TMRV/EMI is installed. */
+/**
+ * Adds native EMI workstation outputs to the field guide without replacing
+ * recipes already discovered by Cinematic Interactions through TMRV/JEI.
+ */
 @Pseudo
 @Mixin(targets = "dev.dyslexic.cinematic.client.compat.jei.JeiRecipeViewer", remap = false)
 public abstract class TMRVStationOutputsMixin {
     @Inject(
             method = "stationOutputs(Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;",
-            at = @At("HEAD"),
+            at = @At("RETURN"),
             cancellable = true,
             remap = false
     )
-    private void cinematiccompat$queryStationOutputsWithFocus(
+    private void cinematiccompat$mergeStationOutputs(
             ItemStack station, CallbackInfoReturnable<List<ItemStack>> cir) {
-        List<ItemStack> outputs = TMRVCraftingCompatHooks.stationOutputs(this, station);
-        if (outputs != null) {
-            cir.setReturnValue(outputs);
+        List<ItemStack> emiOutputs = TMRVCraftingCompatHooks.stationOutputs(this, station);
+        List<ItemStack> merged = TMRVCraftingCompatHooks.mergeStationOutputs(cir.getReturnValue(), emiOutputs);
+        if (merged != cir.getReturnValue()) {
+            cir.setReturnValue(merged);
         }
     }
 }
