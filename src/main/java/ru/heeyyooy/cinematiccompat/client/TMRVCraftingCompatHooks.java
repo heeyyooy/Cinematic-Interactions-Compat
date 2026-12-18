@@ -17,7 +17,9 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Native EMI bridge for Cinematic Interactions' field guide.
@@ -73,6 +75,79 @@ public final class TMRVCraftingCompatHooks {
             return List.copyOf(outputs);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             warnOnce("Could not read station outputs from the EMI recipe manager.", exception);
+            return null;
+        }
+    }
+
+    /**
+     * Merges the native EMI output lookup with the original viewer result.
+     *
+     * Keeping the original result is important: JEI/TMRV can expose modded recipe categories
+     * that do not publish an EMI workstation ingredient. The EMI bridge must augment, not
+     * replace, those recipes.
+     */
+    public static List<ItemStack> mergeStationOutputs(List<ItemStack> original, List<ItemStack> emiOutputs) {
+        if (emiOutputs == null || emiOutputs.isEmpty()) {
+            return original;
+        }
+
+        List<ItemStack> merged = new ArrayList<>();
+        if (original != null) {
+            for (ItemStack stack : original) {
+                if (stack != null && !stack.isEmpty()) {
+                    addUnique(merged, stack);
+                }
+            }
+        }
+        for (ItemStack stack : emiOutputs) {
+            if (stack != null && !stack.isEmpty()) {
+                addUnique(merged, stack);
+            }
+        }
+
+        merged.sort(Comparator.comparing(stack -> stack.getHoverName().getString()));
+        return List.copyOf(merged);
+    }
+
+    /**
+     * Merges native EMI cards with the original TMRV/JEI cards. Recipe ids are globally
+     * unique, so they also let us avoid showing the same recipe twice when both APIs expose it.
+     */
+    public static List<?> mergeStationRecipeCards(List<?> original, List<?> emiCards) {
+        if (emiCards == null || emiCards.isEmpty()) {
+            return original;
+        }
+
+        List<Object> merged = new ArrayList<>();
+        Set<ResourceLocation> recipeIds = new HashSet<>();
+        if (original != null) {
+            for (Object recipe : original) {
+                if (recipe == null) continue;
+                merged.add(recipe);
+                ResourceLocation id = stationRecipeId(recipe);
+                if (id != null) recipeIds.add(id);
+            }
+        }
+
+        for (Object recipe : emiCards) {
+            if (recipe == null) continue;
+            ResourceLocation id = stationRecipeId(recipe);
+            if (id != null) {
+                if (!recipeIds.add(id)) continue;
+            } else if (merged.contains(recipe)) {
+                continue;
+            }
+            merged.add(recipe);
+        }
+
+        return List.copyOf(merged);
+    }
+
+    private static ResourceLocation stationRecipeId(Object recipe) {
+        try {
+            Object id = invoke(recipe, "recipeId");
+            return id instanceof ResourceLocation location ? location : null;
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             return null;
         }
     }
