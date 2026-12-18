@@ -33,7 +33,7 @@ public final class TMRVCraftingCompatHooks {
     private static final int RECIPE_WIDTH = 116;
     private static final int RECIPE_HEIGHT = 64;
     private static boolean warned;
-    /** Non-zero only while EMI synchronously opens its temporary inventory/recipe screens. */
+    /** Non-zero while EMI synchronously creates its temporary inventory and recipe screens. */
     private static int emiScreenOpeningDepth;
 
     private TMRVCraftingCompatHooks() {
@@ -391,12 +391,27 @@ public final class TMRVCraftingCompatHooks {
     }
 
     /**
-     * EMI opens an InventoryScreen first when the current parent is not a handled container.
-     * Cinematic Interactions normally cancels every InventoryScreen while a scene is active,
-     * so temporarily mark this synchronous EMI screen transition for the dedicated mixin.
+     * Spatial GUI must leave EMI's recipe viewer in the ordinary GUI coordinate space.
+     *
+     * The opening-depth flag covers EMI's synchronous transition through its temporary
+     * InventoryScreen. The active-screen check remains true after that transition has
+     * completed, because Spatial GUI also overrides mouse coordinates and GUI scaling
+     * when it sees an otherwise hookable current screen.
      */
     public static boolean isEmiScreenOpening() {
-        return emiScreenOpeningDepth > 0;
+        if (emiScreenOpeningDepth > 0) {
+            return true;
+        }
+
+        Object screen = Minecraft.getInstance().screen;
+        if (screen == null) {
+            return false;
+        }
+
+        String className = screen.getClass().getName();
+        return className.startsWith("dev.emi.emi.screen.RecipeScreen")
+                || className.startsWith("dev.emi.emi.screen.BoMScreen")
+                || className.startsWith("dev.emi.emi.screen.EmiScreen");
     }
 
     private static Object invokeEmi(Class<?> type, String name, Object... args) throws ReflectiveOperationException {
