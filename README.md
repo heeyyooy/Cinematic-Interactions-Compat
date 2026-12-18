@@ -21,6 +21,10 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 
 All mods except Cinematic Interactions are optional. Install only the integrations you need. Compatibility is intended for Minecraft 1.21.1 and NeoForge 21.1.x.
 
+### Auto-Jump
+
+During a Cinematic Interactions scene, the addon temporarily disables Minecraft's Auto-Jump so the automatic approach and step-away movement cannot climb onto the workstation. The original setting is restored when the scene ends.
+
 ### Goety and Easy Anvils
 
 Goety's Dark Anvil has its own `DarkAnvilMenu`, which extends Minecraft's `AnvilMenu`. The addon recognizes the normal, chipped and damaged Goety blocks as anvil stations, so Cinematic Interactions can use its native anvil scene.
@@ -52,7 +56,7 @@ On Windows, run `build.bat` or:
 The JAR is created in:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.2.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.3.jar
 ```
 
 Copy it to your Minecraft instance's `mods` folder together with Cinematic Interactions and any optional supported mods.
@@ -86,6 +90,10 @@ MIT. See [LICENSE](LICENSE).
 
 Все перечисленные моды, кроме Cinematic Interactions, необязательны. Устанавливайте только нужные интеграции. Runes 1.3.2 остаётся необязательным. Совместимость рассчитана на Minecraft 1.21.1 и NeoForge 21.1.x.
 
+### Автопрыжок
+
+Во время сцены Cinematic Interactions аддон временно отключает автопрыжок Minecraft, чтобы автоматическое приближение к рабочему блоку и отход от него не заставляли игрока забираться на блок. После завершения сцены исходная настройка восстанавливается.
+
 ### Goety и Easy Anvils
 
 У тёмной наковальни Goety собственное меню `DarkAnvilMenu`, наследующее ванильное `AnvilMenu`. Аддон распознаёт обычную, сколотую и повреждённую наковальни Goety как наковальни, поэтому Cinematic Interactions использует для них штатную сцену.
@@ -117,7 +125,7 @@ Easy Anvils можно устанавливать одновременно с Go
 Готовый JAR появится здесь:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.2.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.3.jar
 ```
 
 Скопируйте его в папку `mods` вашего клиента Minecraft вместе с Cinematic Interactions и нужными дополнительными модами.
