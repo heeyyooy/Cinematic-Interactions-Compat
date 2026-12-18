@@ -113,18 +113,45 @@ public final class TMRVCraftingCompatHooks {
             Class<?> emiStackType = Class.forName("dev.emi.emi.api.stack.EmiStack", true, loader);
             Object emiStack = invokeStatic(emiStackType, "of", stack);
             Object previousScreen = Minecraft.getInstance().screen;
+
             LOGGER.info("[CinematicCompat] Opening EMI {} page for '{}'.",
                     uses ? "uses" : "recipes", stack.getHoverName().getString());
             invokeStatic(emiApi, uses ? "displayUses" : "displayRecipes", emiStack);
+
             Object currentScreen = Minecraft.getInstance().screen;
-            LOGGER.info("[CinematicCompat] EMI {} request finished; screen changed: {} ({} -> {}).",
-                    uses ? "uses" : "recipes", previousScreen != currentScreen,
+            boolean opened = currentScreen != null && currentScreen != previousScreen;
+            LOGGER.info("[CinematicCompat] EMI {} request finished; page opened: {} ({} -> {}).",
+                    uses ? "uses" : "recipes", opened,
                     previousScreen == null ? "null" : previousScreen.getClass().getName(),
                     currentScreen == null ? "null" : currentScreen.getClass().getName());
+
+            if (!opened) {
+                // EMI does not change screens when the selected item has no matching pages.
+                // Let the original TMRV/JEI adapter handle the request instead of swallowing the click.
+                return false;
+            }
+
+            restoreParentScreen(loader, previousScreen);
             return true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             warnOnce("Could not open the native EMI recipe page from the field guide.", exception);
             return false;
+        }
+    }
+
+    /**
+     * EMI creates an InventoryScreen when its API is called over a non-container screen.
+     * Replace that temporary history entry with the Cinematic Interactions screen so closing
+     * the EMI recipe page returns to the still-running workstation scene.
+     */
+    private static void restoreParentScreen(ClassLoader loader, Object previousScreen) {
+        if (previousScreen == null) return;
+        try {
+            Class<?> history = Class.forName("dev.emi.emi.runtime.EmiHistory", true, loader);
+            invokeStatic(history, "clear");
+            invokeStatic(history, "push", previousScreen);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            LOGGER.debug("[CinematicCompat] Could not restore the previous screen in EMI history.", exception);
         }
     }
 
@@ -351,10 +378,14 @@ public final class TMRVCraftingCompatHooks {
         LOGGER.info("[CinematicCompat] Opening EMI recipe '{}' from the field guide.", recipeId(recipe));
         invokeStatic(emiApi, "displayRecipe", recipe);
         Object currentScreen = Minecraft.getInstance().screen;
-        LOGGER.info("[CinematicCompat] EMI recipe request finished; screen changed: {} ({} -> {}).",
-                previousScreen != currentScreen,
+        boolean opened = currentScreen != null && currentScreen != previousScreen;
+        LOGGER.info("[CinematicCompat] EMI recipe request finished; page opened: {} ({} -> {}).",
+                opened,
                 previousScreen == null ? "null" : previousScreen.getClass().getName(),
                 currentScreen == null ? "null" : currentScreen.getClass().getName());
+        if (opened) {
+            restoreParentScreen(loader, previousScreen);
+        }
     }
 
     private static Object invokeStatic(Class<?> type, String name, Object... args) throws ReflectiveOperationException {
