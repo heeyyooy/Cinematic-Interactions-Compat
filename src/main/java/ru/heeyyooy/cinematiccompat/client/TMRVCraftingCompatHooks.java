@@ -33,6 +33,8 @@ public final class TMRVCraftingCompatHooks {
     private static final int RECIPE_WIDTH = 116;
     private static final int RECIPE_HEIGHT = 64;
     private static boolean warned;
+    /** Non-zero only while EMI synchronously opens its temporary inventory/recipe screens. */
+    private static int emiScreenOpeningDepth;
 
     private TMRVCraftingCompatHooks() {
     }
@@ -116,7 +118,7 @@ public final class TMRVCraftingCompatHooks {
 
             LOGGER.info("[CinematicCompat] Opening EMI {} page for '{}'.",
                     uses ? "uses" : "recipes", stack.getHoverName().getString());
-            invokeStatic(emiApi, uses ? "displayUses" : "displayRecipes", emiStack);
+            invokeEmi(emiApi, uses ? "displayUses" : "displayRecipes", emiStack);
 
             Object currentScreen = Minecraft.getInstance().screen;
             boolean opened = currentScreen != null && currentScreen != previousScreen;
@@ -376,7 +378,7 @@ public final class TMRVCraftingCompatHooks {
         Class<?> emiApi = Class.forName("dev.emi.emi.api.EmiApi", true, loader);
         Object previousScreen = Minecraft.getInstance().screen;
         LOGGER.info("[CinematicCompat] Opening EMI recipe '{}' from the field guide.", recipeId(recipe));
-        invokeStatic(emiApi, "displayRecipe", recipe);
+        invokeEmi(emiApi, "displayRecipe", recipe);
         Object currentScreen = Minecraft.getInstance().screen;
         boolean opened = currentScreen != null && currentScreen != previousScreen;
         LOGGER.info("[CinematicCompat] EMI recipe request finished; page opened: {} ({} -> {}).",
@@ -385,6 +387,24 @@ public final class TMRVCraftingCompatHooks {
                 currentScreen == null ? "null" : currentScreen.getClass().getName());
         if (opened) {
             restoreParentScreen(loader, previousScreen);
+        }
+    }
+
+    /**
+     * EMI opens an InventoryScreen first when the current parent is not a handled container.
+     * Cinematic Interactions normally cancels every InventoryScreen while a scene is active,
+     * so temporarily mark this synchronous EMI screen transition for the dedicated mixin.
+     */
+    public static boolean isEmiScreenOpening() {
+        return emiScreenOpeningDepth > 0;
+    }
+
+    private static Object invokeEmi(Class<?> type, String name, Object... args) throws ReflectiveOperationException {
+        emiScreenOpeningDepth++;
+        try {
+            return invokeStatic(type, name, args);
+        } finally {
+            emiScreenOpeningDepth--;
         }
     }
 
