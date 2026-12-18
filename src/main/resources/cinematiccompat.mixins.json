@@ -22,6 +22,7 @@
     "EasyMagicBookshelfTooltipMixin",
     "EasyAnvilsRendererMixin",
     "AnvilStationOutroMixin",
+    "SceneAutoJumpMixin",
     "EnchantStationRerollButtonMixin",
     "HandsTapRequestMixin",
     "CarvedShelfStationMixin",
