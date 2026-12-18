@@ -9,6 +9,8 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Easy Anvils** — anvil item rendering and scene outro.
 - **Goety** — all three Dark Anvil damage stages (normal, chipped and damaged) use the Cinematic Interactions anvil scene; two input slots persist in the block and are rendered on top of the anvil.
 - **Carved Wood** — crafting tables, crafters, lecterns, campfires and chiseled bookshelves.
+- **Runes 1.3.2** — the Rune Crafting Altar is excluded from the generic crafting-table scene, so its own `RuneCraftingScreenHandler` and GUI open normally.
+- **Vanilla Fletching Table** — excluded from the crafting-table scene because it has no crafting interface.
 - **Every Compat** — generated Carved Wood chiseled-bookshelf variants and their book textures.
 - **Quark** — modded furnaces.
 - **Caverns & Chasms** — Bejeweled Anvil.
@@ -50,7 +52,7 @@ On Windows, run `build.bat` or:
 The JAR is created in:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.1.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.2.jar
 ```
 
 Copy it to your Minecraft instance's `mods` folder together with Cinematic Interactions and any optional supported mods.
@@ -72,6 +74,8 @@ MIT. See [LICENSE](LICENSE).
 - **Easy Anvils** — отображение предметов на наковальне и анимация выхода.
 - **Goety** — все три состояния тёмной наковальни (обычное, сколотое и повреждённое) используют сцену наковальни Cinematic Interactions; два входных слота сохраняются в блоке и отображаются на модели наковальни.
 - **Carved Wood** — верстаки, сборщики, кафедры, костры и резные книжные полки.
+- **Runes 1.3.2** — алтарь создания рун исключён из общей классификации верстака: Cinematic Interactions больше не подменяет его собственный `RuneCraftingScreenHandler` сценой обычного крафта.
+- **Ванильный стол лучника** — исключён из сцены верстака, поскольку у него нет интерфейса крафта.
 - **Every Compat** — созданные Every Compat варианты резных книжных полок Carved Wood и их текстуры книг.
 - **Quark** — модифицированные печи.
 - **Caverns & Chasms** — украшенная наковальня.
@@ -80,7 +84,7 @@ MIT. See [LICENSE](LICENSE).
 - **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
 - **EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
 
-Все перечисленные моды, кроме Cinematic Interactions, необязательны. Устанавливайте только нужные интеграции. Совместимость рассчитана на Minecraft 1.21.1 и NeoForge 21.1.x.
+Все перечисленные моды, кроме Cinematic Interactions, необязательны. Устанавливайте только нужные интеграции. Runes 1.3.2 остаётся необязательным. Совместимость рассчитана на Minecraft 1.21.1 и NeoForge 21.1.x.
 
 ### Goety и Easy Anvils
 
@@ -113,7 +117,7 @@ Easy Anvils можно устанавливать одновременно с Go
 Готовый JAR появится здесь:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.1.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.2.jar
 ```
 
 Скопируйте его в папку `mods` вашего клиента Minecraft вместе с Cinematic Interactions и нужными дополнительными модами.

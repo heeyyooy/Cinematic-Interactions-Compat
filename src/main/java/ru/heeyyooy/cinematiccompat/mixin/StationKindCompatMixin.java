@@ -30,6 +30,13 @@ public abstract class StationKindCompatMixin {
     @Inject(method = "of", at = @At("RETURN"), cancellable = true, remap = false)
     private static void cinematiccompat$recognizeModdedWorkstations(
             BlockState state, CallbackInfoReturnable<Object> cir) {
+        // These blocks inherit CraftingTableBlock but are not ordinary 3x3 workstations.
+        // Leave their original right-click behavior and menus entirely to the owning game/mod.
+        if (cinematiccompat$isExcludedWorkstation(state)) {
+            cir.setReturnValue(null);
+            return;
+        }
+
         if (cir.getReturnValue() != null) {
             return;
         }
@@ -52,6 +59,23 @@ public abstract class StationKindCompatMixin {
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
             throw new IllegalStateException("Cinematic Interactions station kind is unavailable: " + name, exception);
         }
+    }
+
+    private static boolean cinematiccompat$isExcludedWorkstation(BlockState state) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String namespace = id.getNamespace();
+        String path = id.getPath();
+
+        // Runes 1.3.2's altar extends CraftingTableBlock, but opens its own
+        // RuneCraftingScreenHandler (a custom ForgingScreenHandler), not the vanilla
+        // 3x3 crafting menu that Cinematic Interactions' TABLE scene operates on.
+        if (namespace.equals("runes") && path.equals("crafting_altar")) {
+            return true;
+        }
+
+        // The vanilla Fletching Table also extends CraftingTableBlock, despite
+        // having no crafting menu. Do not start a TABLE scene for it.
+        return path.equals("fletching_table");
     }
 
     private static String cinematiccompat$classify(BlockState state) {
