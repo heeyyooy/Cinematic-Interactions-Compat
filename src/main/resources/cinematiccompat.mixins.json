@@ -34,7 +34,8 @@
     "FieldGuideActionButtonsMixin",
     "TMRVStationOutputsMixin",
     "TMRVStationRecipesMixin",
-    "TMRVRecipeViewerNavigationMixin"
+    "TMRVRecipeViewerNavigationMixin",
+    "CinematicSceneEmiScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
