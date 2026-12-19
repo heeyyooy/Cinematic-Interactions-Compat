@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Native EMI bridge for Cinematic Interactions' field guide.
@@ -35,10 +36,42 @@ public final class TMRVCraftingCompatHooks {
     private static final int RECIPE_WIDTH = 116;
     private static final int RECIPE_HEIGHT = 64;
     private static boolean warned;
+    private static final AtomicLong EMI_RELOAD_REVISION = new AtomicLong();
     /** Non-zero while EMI synchronously creates its temporary inventory and recipe screens. */
     private static int emiScreenOpeningDepth;
 
     private TMRVCraftingCompatHooks() {
+    }
+
+    /**
+     * Called at the end of EMI's reload worker. EMI temporarily replaces its recipe manager
+     * with an empty manager while rebuilding plugins, categories and recipes. The field guide
+     * must refresh after the worker finishes, not when the workstation scene first opens.
+     */
+    public static void onEmiReloadWorkerFinished() {
+        if (!ModList.get().isLoaded("emi")) {
+            return;
+        }
+
+        try {
+            ClassLoader loader = TMRVCraftingCompatHooks.class.getClassLoader();
+            Class<?> reloadManager = Class.forName(
+                    "dev.emi.emi.runtime.EmiReloadManager", false, loader);
+            Object loaded = invokeStatic(reloadManager, "isLoaded");
+            if (!Boolean.TRUE.equals(loaded)) {
+                return;
+            }
+
+            long revision = EMI_RELOAD_REVISION.incrementAndGet();
+            LOGGER.info("[CinematicCompat] EMI recipe reload completed; field guide revision {}.", revision);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            LOGGER.debug("[CinematicCompat] Could not verify EMI reload completion.", exception);
+        }
+    }
+
+    /** Monotonic counter read by the field-guide tick hook. */
+    public static long emiReloadRevision() {
+        return EMI_RELOAD_REVISION.get();
     }
 
     private static boolean isTMRVInstalled() {
@@ -171,7 +204,7 @@ public final class TMRVCraftingCompatHooks {
                 if (!hasOutput(ref.recipe(), output)) continue;
                 cards.add(createRecipeCard(stationRecipeType, loader, ref));
             }
-            LOGGER.debug("[CinematicCompat] EMI field guide found {} recipe card(s) for {} at {}.",
+            LOGGER.info("[CinematicCompat] EMI field guide produced {} recipe card(s) for output '{}' at station '{}'.",
                     cards.size(), output.getHoverName().getString(), station.getHoverName().getString());
             return List.copyOf(cards);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
