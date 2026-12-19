@@ -466,14 +466,20 @@ public final class TMRVCraftingCompatHooks {
     }
 
     /**
-     * Spatial GUI must leave EMI's recipe viewer in the ordinary GUI coordinate space.
+     * Spatial GUI must leave EMI's recipe viewer in the ordinary GUI coordinate space
+     * only while a Cinematic Interactions scene is active.
      *
      * The opening-depth flag covers EMI's synchronous transition through its temporary
      * InventoryScreen. The active-screen check remains true after that transition has
      * completed, because Spatial GUI also overrides mouse coordinates and GUI scaling
-     * when it sees an otherwise hookable current screen.
+     * when it sees an otherwise hookable current screen. Requiring an active scene keeps
+     * normal EMI recipe screens opened from the player's inventory under Spatial GUI.
      */
     public static boolean isEmiScreenOpening() {
+        if (!CinematicCompatClientHooks.isSceneActive()) {
+            return false;
+        }
+
         if (emiScreenOpeningDepth > 0) {
             return true;
         }
