@@ -41,7 +41,7 @@ With Spatial GUI 1.13.2 or newer installed, its screen renderer skips Cinematic 
 
 ### EMI and TooManyRecipeViewers
 
-With EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+ installed, the addon merges workstation-linked recipes read directly from EMI's recipe manager with the recipes already discovered by Cinematic Interactions through TMRV/JEI. This preserves modded categories visible to the original viewer even when they do not publish an EMI workstation ingredient, while also adding recipes created natively by EMI. The guide keeps its own book layout, shows crafting ingredients and outputs, and opens the corresponding EMI recipe when requested. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup.
+With EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+ installed, the addon merges workstation-linked recipes read directly from EMI's recipe manager with the recipes already discovered by Cinematic Interactions through TMRV/JEI. This preserves modded categories visible to the original viewer even when they do not publish an EMI workstation ingredient, while also adding recipes created natively by EMI. The guide keeps its own book layout, shows crafting ingredients and outputs, and opens the corresponding EMI recipe when requested. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup. Before EMI restores its persistent data, the addon removes only saved item references whose registry entries no longer exist, preserving valid favorites and lookup history.
 
 ## Build
 
@@ -56,7 +56,7 @@ On Windows, run `build.bat` or:
 The JAR is created in:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.3.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.0.jar
 ```
 
 Copy it to your Minecraft instance's `mods` folder together with Cinematic Interactions and any optional supported mods.
@@ -110,7 +110,7 @@ Easy Anvils можно устанавливать одновременно с Go
 
 ### EMI и TooManyRecipeViewers
 
-При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+ аддон объединяет рецепты рабочих станций из менеджера EMI с рецептами, которые Cinematic Interactions уже нашёл через TMRV/JEI. Это сохраняет категории модов, доступные штатному просмотрщику, даже если они не публикуют рабочую станцию в EMI, и одновременно добавляет рецепты, созданные непосредственно EMI. Книга сохраняет своё оформление, показывает ингредиенты и результат крафта, а по нажатию открывает соответствующий рецепт EMI. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется.
+При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+ аддон объединяет рецепты рабочих станций из менеджера EMI с рецептами, которые Cinematic Interactions уже нашёл через TMRV/JEI. Это сохраняет категории модов, доступные штатному просмотрщику, даже если они не публикуют рабочую станцию в EMI, и одновременно добавляет рецепты, созданные непосредственно EMI. Книга сохраняет своё оформление, показывает ингредиенты и результат крафта, а по нажатию открывает соответствующий рецепт EMI. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется. Перед загрузкой сохранённых данных EMI аддон удаляет только записи предметов, которых больше нет в реестре (например, после удаления мода), сохраняя остальные избранные предметы и историю поиска.
 
 ## Сборка
 
@@ -125,7 +125,7 @@ Easy Anvils можно устанавливать одновременно с Go
 Готовый JAR появится здесь:
 
 ```
-build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.3.jar
+build\\libs\\Cinematic Interactions-Compat-NeoForge-1.21.1-1.0.0.jar
 ```
 
 Скопируйте его в папку `mods` вашего клиента Minecraft вместе с Cinematic Interactions и нужными дополнительными модами.
