@@ -247,6 +247,10 @@ public final class EmiPersistentDataCompatHooks {
         return true;
     }
 
+    public static boolean isRegisteredItem(ResourceLocation id) {
+        return id != null && isRegisteredItem(id.toString());
+    }
+
     private static boolean isRegisteredItem(String value) {
         ResourceLocation id = ResourceLocation.tryParse(value);
         if (id == null) {
