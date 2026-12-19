@@ -1,5 +1,6 @@
 package ru.heeyyooy.cinematiccompat.mixin;
 
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -15,9 +16,17 @@ import ru.heeyyooy.cinematiccompat.client.EmiPersistentDataCompatHooks;
 @Pseudo
 @Mixin(targets = "dev.emi.emi.stack.serializer.ItemEmiStackSerializer", remap = false)
 public abstract class EmiItemStackSerializerMixin {
-    @Inject(method = "create", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(
+            method = "create(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/core/component/DataComponentPatch;J)Ldev/emi/emi/api/stack/EmiStack;",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = false
+    )
     private void cinematiccompat$skipMissingRegistryItems(
-            ResourceLocation id, CallbackInfoReturnable cir) {
+            ResourceLocation id,
+            DataComponentPatch componentPatch,
+            long amount,
+            CallbackInfoReturnable cir) {
         if (!EmiPersistentDataCompatHooks.isRegisteredItem(id)) {
             cir.setReturnValue(EmiPersistentDataCompatHooks.emptyEmiStack());
         }
