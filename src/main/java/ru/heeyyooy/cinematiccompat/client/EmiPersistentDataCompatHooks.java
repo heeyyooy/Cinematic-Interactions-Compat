@@ -13,21 +13,17 @@ import org.slf4j.Logger;
 import java.io.File;
 import java.io.Reader;
 import java.io.Writer;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.Optional;
 
 /**
  * Removes stale item references from EMI's persistent data before EMI deserializes it.
  *
- * The registry lookup mirrors EMI's ItemEmiStackSerializer: it queries EmiPort's item
- * registry and checks the Optional returned by getEntry(id). This ensures that the cleanup
- * uses the exact same registry lookup as the failing deserializer.
+ * It uses Minecraft's frozen built-in item registry, which is ready during client setup
+ * and is the same registry from which EMI resolves item identifiers.
  */
 public final class EmiPersistentDataCompatHooks {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -37,14 +33,20 @@ public final class EmiPersistentDataCompatHooks {
     }
 
     /**
-     * Called immediately before EmiPersistentData.load() reads emi.json.
-     * This runs after EMI has registered its ingredient serializers.
+     * Fallback called immediately before EmiPersistentData.load() reads emi.json.
      */
     public static void sanitizePersistentData() {
+        sanitizePersistentData("EMI persistent-data load");
+    }
+
+    /**
+     * Removes stale entries before the specified startup/reload stage.
+     */
+    public static void sanitizePersistentData(String trigger) {
         Path file = emiPersistentDataFile();
         if (!Files.isRegularFile(file)) {
-            LOGGER.info("[CinematicCompat] EMI persistent-data cleanup ran; emi.json was not found at {}.",
-                    file);
+            LOGGER.info("[CinematicCompat] EMI persistent-data cleanup found no emi.json before {}. File: {}.",
+                    trigger, file);
             return;
         }
 
@@ -57,7 +59,8 @@ public final class EmiPersistentDataCompatHooks {
                 parsed = JsonParser.parseReader(reader);
             }
             if (parsed == null || !parsed.isJsonObject()) {
-                LOGGER.warn("[CinematicCompat] EMI persistent-data cleanup skipped: emi.json is not a JSON object.");
+                LOGGER.warn("[CinematicCompat] EMI persistent-data cleanup skipped before {}: emi.json is not a JSON object.",
+                        trigger);
                 return;
             }
 
@@ -67,8 +70,8 @@ public final class EmiPersistentDataCompatHooks {
             changed |= sanitizeStackArray(root, "hidden_stacks", checkedReferences, removedReferences);
 
             if (!changed) {
-                LOGGER.info("[CinematicCompat] Checked {} saved EMI item reference(s); none were missing. File: {}.",
-                        checkedReferences[0], file);
+                LOGGER.info("[CinematicCompat] Checked {} saved EMI item reference(s) before {}; none were missing. File: {}.",
+                        checkedReferences[0], trigger, file);
                 return;
             }
 
@@ -86,11 +89,12 @@ public final class EmiPersistentDataCompatHooks {
             temporaryFile = null;
 
             LOGGER.warn("[CinematicCompat] Removed {} missing item reference(s) from EMI persistent data "
-                            + "after checking {} reference(s). File: {}.",
-                    removedReferences[0], checkedReferences[0], file);
+                            + "before {}; checked {} reference(s). File: {}.",
+                    removedReferences[0], trigger, checkedReferences[0], file);
         } catch (Exception exception) {
             // Never prevent EMI from loading its original data if cleanup is not possible.
-            LOGGER.error("[CinematicCompat] Could not clean stale item references from {}.", file, exception);
+            LOGGER.error("[CinematicCompat] Could not clean stale item references from {} before {}.",
+                    file, trigger, exception);
         } finally {
             if (temporaryFile != null) {
                 try {
@@ -253,33 +257,7 @@ public final class EmiPersistentDataCompatHooks {
 
     private static boolean isRegisteredItem(String value) {
         ResourceLocation id = ResourceLocation.tryParse(value);
-        if (id == null) {
-            return false;
-        }
-
-        // Mirror ItemEmiStackSerializer.create() exactly when EMI is available.
-        try {
-            Class<?> emiPort = Class.forName("dev.emi.emi.EmiPort", false,
-                    EmiPersistentDataCompatHooks.class.getClassLoader());
-            Method getRegistry = emiPort.getMethod("getItemRegistry");
-            if (Modifier.isStatic(getRegistry.getModifiers())) {
-                Object registry = getRegistry.invoke(null);
-                for (Method method : registry.getClass().getMethods()) {
-                    if (method.getName().equals("getEntry")
-                            && method.getParameterCount() == 1
-                            && method.getParameterTypes()[0].isInstance(id)) {
-                        Object result = method.invoke(registry, id);
-                        if (result instanceof Optional<?> optional) {
-                            return optional.isPresent();
-                        }
-                    }
-                }
-            }
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-            // Use Minecraft's item registry when EMI's platform bridge is unavailable.
-        }
-
-        return BuiltInRegistries.ITEM.getOptional(id).isPresent();
+        return id != null && BuiltInRegistries.ITEM.getOptional(id).isPresent();
     }
 
     /** Supplies EMI's EMPTY stack to optional-dependency mixins without linking EMI classes. */
