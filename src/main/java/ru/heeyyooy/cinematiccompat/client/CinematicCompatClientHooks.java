@@ -107,6 +107,21 @@ public final class CinematicCompatClientHooks {
         }
     }
 
+    /** True only while the local Cinematic Interactions scene uses the campfire sitting pose. */
+    public static boolean isCampfireSceneActive() {
+        if (!isSceneActive() || STATION_FIELD == null || STATION_KIND_METHOD == null) {
+            return false;
+        }
+        try {
+            Object station = STATION_FIELD.get(null);
+            if (station == null) return false;
+            Object kind = STATION_KIND_METHOD.invoke(station);
+            return kind != null && "CAMPFIRE".equals(kind.toString());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            return false;
+        }
+    }
+
     public static boolean isSceneActiveAt(BlockPos pos) {
         if (pos == null || ACTIVE_METHOD == null || STATION_FIELD == null || STATION_POS_FIELD == null) {
             return false;
