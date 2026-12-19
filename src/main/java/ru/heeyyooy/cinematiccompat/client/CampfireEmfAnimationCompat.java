@@ -10,11 +10,8 @@ import java.lang.reflect.Method;
 import java.util.function.Function;
 
 /**
- * Lets Cinematic Interactions' campfire sitting pose take priority over player CEM animations.
- *
- * Cinematic Interactions publishes an AtStation(CAMPFIRE) state for each seated player. EMF's
- * pause-condition API is used to suspend only that player's custom entity-model animations while
- * the campfire scene is active. PlayerAnimator and the normal station pose remain untouched.
+ * Lets Cinematic Interactions' campfire sitting pose take priority over player CEM animations,
+ * and exposes the same campfire-state check to the skin-layer compatibility mixin.
  *
  * EMF is optional, so all EMF access is reflective and the addon still loads without it.
  */
@@ -57,19 +54,26 @@ public final class CampfireEmfAnimationCompat {
         }
     }
 
-    private static boolean shouldPausePlayerAnimation(Object emfEntity) {
-        if (!(emfEntity instanceof Player player)) {
+    /**
+     * True when this player is currently rendered in Cinematic Interactions' campfire sitting pose.
+     * Works without EMF and covers remote players as well as the local scene before its server
+     * acknowledgement arrives.
+     */
+    public static boolean isPlayerAtCampfire(Player player) {
+        if (player == null) {
             return false;
         }
 
-        // This payload covers both the local player and other players rendered by this client.
         if (isCampfireStation(player.getId())) {
             return true;
         }
 
-        // The local Scene starts before its server acknowledgement is received.
         return player == Minecraft.getInstance().player
                 && CinematicCompatClientHooks.isCampfireSceneActive();
+    }
+
+    private static boolean shouldPausePlayerAnimation(Object emfEntity) {
+        return emfEntity instanceof Player player && isPlayerAtCampfire(player);
     }
 
     private static boolean isCampfireStation(int entityId) {
