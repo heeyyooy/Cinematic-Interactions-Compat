@@ -40,7 +40,8 @@
     "TMRVStationRecipesMixin",
     "TMRVRecipeViewerNavigationMixin",
     "CinematicSceneEmiScreenMixin",
-    "CinematicEmiLabelsMixin"
+    "CinematicEmiLabelsMixin",
+    "client.CampfirePlayerHeadLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
