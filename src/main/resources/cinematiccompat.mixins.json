@@ -31,6 +31,7 @@
     "CarvedOpenBookTextureMixin",
     "CombatRollHudMixin",
     "EmiPersistentDataMixin",
+    "EmiItemStackSerializerMixin",
     "SpatialGuiClientCompatMixin",
     "SpatialGuiMouseCompatMixin",
     "FieldGuideActionButtonsMixin",
