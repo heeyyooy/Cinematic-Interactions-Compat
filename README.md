@@ -18,8 +18,13 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Combat Roll** — hides its cooldown HUD widget while a Cinematic Interactions station scene is active.
 - **Spatial GUI 1.13.2+** — compatibility for the internal scene screen and ALT free-look mouse capture; normal inventory and container screens remain handled by Spatial GUI.
 - **EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+** — keeps the Cinematic Interactions field guide populated with vanilla crafting-table recipes when using EMI through TMRV's JEI compatibility API.
+- **Entity Model Features (EMF)** — pauses player CEM/resource-pack animations only while a player is seated at a Cinematic Interactions campfire, allowing the mod's seated pose to remain visible. Animations resume automatically when the campfire session ends.
 
 All mods except Cinematic Interactions are optional. Install only the integrations you need. Compatibility is intended for Minecraft 1.21.1 and NeoForge 21.1.x.
+
+### EMF campfire sitting pose
+
+When EMF is installed, the addon registers an EMF pause condition for player models whose Cinematic Interactions station state is `CAMPFIRE`. This prevents Player Extension X Just Expressions and other EMF CEM animations from overriding the campfire's seated pose. The condition also covers other players rendered on the client. EMF is not disabled, non-player models and other station scenes are unaffected, and each player's CEM animations resume automatically when their campfire session ends. The integration uses EMF's optional pause-condition API and does not change resource-pack files or EMF settings.
 
 ### Auto-Jump
 
@@ -87,8 +92,13 @@ MIT. See [LICENSE](LICENSE).
 - **Combat Roll** — скрытие индикатора перезарядки и клавиши переката на время активной сцены Cinematic Interactions.
 - **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
 - **EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
+- **Entity Model Features (EMF)** — временно приостанавливает CEM-анимации игрока из ресурспаков только во время посадки у костра Cinematic Interactions, чтобы отображалась правильная сидячая поза. После завершения сцены анимации автоматически возобновляются.
 
 Все перечисленные моды, кроме Cinematic Interactions, необязательны. Устанавливайте только нужные интеграции. Runes 1.3.2 остаётся необязательным. Совместимость рассчитана на Minecraft 1.21.1 и NeoForge 21.1.x.
+
+### Сидячая поза у костра и EMF
+
+Если установлен EMF, аддон регистрирует условие приостановки CEM-анимаций для игроков, у которых Cinematic Interactions сообщает состояние станции `CAMPFIRE`. Благодаря этому Player Extension X Just Expressions и другие EMF-анимации модели игрока не перекрывают сидячую позу у костра. Исправление действует и на других игроков, отображаемых клиентом. Сам EMF не отключается, модели неигровых существ и остальные сцены не затрагиваются. После завершения сессии у костра CEM-анимации соответствующего игрока автоматически возобновляются. Используется необязательный API EMF для условий паузы; файлы ресурспака и настройки EMF не меняются.
 
 ### Автопрыжок
 
