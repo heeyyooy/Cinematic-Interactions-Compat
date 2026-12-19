@@ -30,6 +30,7 @@
     "CarvedShelfModelsMixin",
     "CarvedOpenBookTextureMixin",
     "CombatRollHudMixin",
+    "EmiPersistentDataMixin",
     "SpatialGuiClientCompatMixin",
     "SpatialGuiMouseCompatMixin",
     "FieldGuideActionButtonsMixin",
