@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import ru.heeyyooy.cinematiccompat.client.EmiPersistentDataCompatHooks;
+import ru.heeyyooy.cinematiccompat.client.EmiStackCompatHooks;
 
 /**
  * Prevent EMI's item serializer from throwing when persistent data references an item
@@ -27,8 +27,8 @@ public abstract class EmiItemStackSerializerMixin {
             DataComponentPatch componentPatch,
             long amount,
             CallbackInfoReturnable cir) {
-        if (!EmiPersistentDataCompatHooks.isRegisteredItem(id)) {
-            cir.setReturnValue(EmiPersistentDataCompatHooks.emptyEmiStack());
+        if (!EmiStackCompatHooks.isRegisteredItem(id)) {
+            cir.setReturnValue(EmiStackCompatHooks.emptyEmiStack());
         }
     }
 }
