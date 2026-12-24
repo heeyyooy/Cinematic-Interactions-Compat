@@ -34,6 +34,7 @@
     "EmiItemStackSerializerMixin",
     "EmiReloadCompletionMixin",
     "CinematicFieldGuideEmiRefreshMixin",
+    "CreateCinematicClientCompatMixin",
     "SpatialGuiClientCompatMixin",
     "SpatialGuiMouseCompatMixin",
     "FieldGuideActionButtonsMixin",
