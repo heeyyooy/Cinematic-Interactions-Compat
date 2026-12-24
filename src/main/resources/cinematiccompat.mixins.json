@@ -24,6 +24,7 @@
     "EasyAnvilsRendererMixin",
     "AnvilStationOutroMixin",
     "SceneAutoJumpMixin",
+    "AccessibleStepSceneMixin",
     "EnchantStationRerollButtonMixin",
     "HandsTapRequestMixin",
     "CarvedShelfStationMixin",

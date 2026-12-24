@@ -15,6 +15,7 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Quark** — modded furnaces.
 - **Caverns & Chasms** — Bejeweled Anvil.
 - **Amendments** — lectern compatibility.
+- **Accessible Step 2.4.0+** — temporarily suppresses its custom step-height attribute while a Cinematic Interactions scene is active.
 - **Combat Roll** — hides its cooldown HUD widget while a Cinematic Interactions station scene is active.
 - **Spatial GUI 1.13.2+** — compatibility for the internal scene screen and ALT free-look mouse capture; normal inventory and container screens remain handled by Spatial GUI.
 - **EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+** — keeps the Cinematic Interactions field guide populated with vanilla crafting-table recipes when using EMI through TMRV's JEI compatibility API.
@@ -31,9 +32,9 @@ When EMF is installed, the addon registers an EMF pause condition for player mod
 
 When CineCreate is installed, the compatibility addon skips both the common station registrations and the client scene registrations from Create Cinematic Interactions for `create:hand_crank` and Create valve handles. Cinematic Interactions allows only one add-on station per block, so CineCreate owns these overlapping scenes. Toolboxes, schematic stations, package ports, the redstone requester and the other non-overlapping Create Cinematic Interactions stations are still registered normally. Without CineCreate, no registrations are skipped.
 
-### Auto-Jump
+### Auto-Jump and Accessible Step
 
-During a Cinematic Interactions scene, the addon temporarily disables Minecraft's Auto-Jump so the automatic approach and step-away movement cannot climb onto the workstation. The original setting is restored when the scene ends.
+During a Cinematic Interactions scene, the addon temporarily disables Minecraft's Auto-Jump and suppresses Accessible Step's custom step-height update. This prevents both movement-assistance systems from moving the player onto a workstation during the approach, interaction, or step-away animation. The original Auto-Jump setting is restored when the scene ends. Accessible Step's saved mode and height settings are not changed; its normal behavior resumes after the scene.
 
 ### Goety and Easy Anvils
 
@@ -94,6 +95,7 @@ MIT. See [LICENSE](LICENSE).
 - **Quark** — модифицированные печи.
 - **Caverns & Chasms** — украшенная наковальня.
 - **Amendments** — совместимость с кафедрами.
+- **Accessible Step 2.4.0+** — временно отключает собственное повышение высоты шага на время сцены Cinematic Interactions.
 - **Combat Roll** — скрытие индикатора перезарядки и клавиши переката на время активной сцены Cinematic Interactions.
 - **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
 - **EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
@@ -110,9 +112,9 @@ MIT. See [LICENSE](LICENSE).
 
 Если установлен CineCreate, аддон совместимости пропускает как общую регистрацию станций, так и регистрацию клиентских сцен `create:hand_crank` и вентильных рукояток Create со стороны Create Cinematic Interactions. Cinematic Interactions допускает только одну аддон-станцию на блок, поэтому эти пересекающиеся сцены остаются за CineCreate. Ящики для инструментов, станции схем, почтовые блоки, запросчик редстоуна и остальные непересекающиеся станции Create Cinematic Interactions регистрируются как обычно. Если CineCreate не установлен, регистрации не пропускаются.
 
-### Автопрыжок
+### Автопрыжок и Accessible Step
 
-Во время сцены Cinematic Interactions аддон временно отключает автопрыжок Minecraft, чтобы автоматическое приближение к рабочему блоку и отход от него не заставляли игрока забираться на блок. После завершения сцены исходная настройка восстанавливается.
+Во время сцены Cinematic Interactions аддон временно отключает автопрыжок Minecraft и блокирует применение увеличенной высоты шага Accessible Step. Это не позволяет обоим механизмам перемещать игрока на рабочий блок во время приближения, взаимодействия и отхода от станции. Исходная настройка автопрыжка восстанавливается после сцены. Сохранённый режим и высота шага Accessible Step не изменяются; после завершения сцены мод продолжает работать с прежними настройками.
 
 ### Goety и Easy Anvils
 
