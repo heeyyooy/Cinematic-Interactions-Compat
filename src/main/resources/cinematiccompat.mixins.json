@@ -14,7 +14,8 @@
     "ItemCombinerMenuAccessor",
     "SlotContainerAccessor",
     "GoetyDarkAnvilMenuMixin",
-    "ItemCombinerMenuPersistentAnvilMixin"
+    "ItemCombinerMenuPersistentAnvilMixin",
+    "CreateCinematicStationCompatMixin"
   ],
   "client": [
     "EnchantStationEasyMagicMixin",
