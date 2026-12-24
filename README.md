@@ -29,7 +29,7 @@ When EMF is installed, the addon registers an EMF pause condition for player mod
 
 ### CineCreate coexistence
 
-When CineCreate is installed, the compatibility addon skips Create Cinematic Interactions' duplicate registrations for `create:hand_crank` and Create valve handles. Cinematic Interactions allows only one add-on station per block, so CineCreate owns these overlapping scenes. Toolboxes, schematic stations, package ports, the redstone requester and the other non-overlapping Create Cinematic Interactions stations are still registered normally. Without CineCreate, no registrations are skipped.
+When CineCreate is installed, the compatibility addon skips both the common station registrations and the client scene registrations from Create Cinematic Interactions for `create:hand_crank` and Create valve handles. Cinematic Interactions allows only one add-on station per block, so CineCreate owns these overlapping scenes. Toolboxes, schematic stations, package ports, the redstone requester and the other non-overlapping Create Cinematic Interactions stations are still registered normally. Without CineCreate, no registrations are skipped.
 
 ### Auto-Jump
 
@@ -108,7 +108,7 @@ MIT. See [LICENSE](LICENSE).
 
 ### Совместимость с CineCreate
 
-Если установлен CineCreate, аддон совместимости пропускает повторную регистрацию `create:hand_crank` и вентильных рукояток Create со стороны Create Cinematic Interactions. Cinematic Interactions допускает только одну аддон-станцию на блок, поэтому эти пересекающиеся сцены остаются за CineCreate. Ящики для инструментов, станции схем, почтовые блоки, запросчик редстоуна и остальные непересекающиеся станции Create Cinematic Interactions регистрируются как обычно. Если CineCreate не установлен, регистрации не пропускаются.
+Если установлен CineCreate, аддон совместимости пропускает как общую регистрацию станций, так и регистрацию клиентских сцен `create:hand_crank` и вентильных рукояток Create со стороны Create Cinematic Interactions. Cinematic Interactions допускает только одну аддон-станцию на блок, поэтому эти пересекающиеся сцены остаются за CineCreate. Ящики для инструментов, станции схем, почтовые блоки, запросчик редстоуна и остальные непересекающиеся станции Create Cinematic Interactions регистрируются как обычно. Если CineCreate не установлен, регистрации не пропускаются.
 
 ### Автопрыжок
 
