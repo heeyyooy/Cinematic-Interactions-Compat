@@ -27,6 +27,9 @@ public final class CinematicCompatClientHooks {
     private static final Method EASY_ANVILS_CONFIG_GET_METHOD;
     private static final Field EASY_ANVILS_CONFIG_FIELD;
     private static final Field EASY_ANVILS_RENDER_CONTENTS_FIELD;
+    private static final Method JADE_CLEAR_STATE_METHOD;
+    private static final Field JADE_SHOWN_FIELD;
+    private static final Field JADE_ALPHA_FIELD;
 
     static {
         Method activeMethod = null;
@@ -40,6 +43,9 @@ public final class CinematicCompatClientHooks {
         Method easyAnvilsConfigGetMethod = null;
         Field easyAnvilsConfigField = null;
         Field easyAnvilsRenderContentsField = null;
+        Method jadeClearStateMethod = null;
+        Field jadeShownField = null;
+        Field jadeAlphaField = null;
 
         try {
             ClassLoader loader = CinematicCompatClientHooks.class.getClassLoader();
@@ -82,6 +88,16 @@ public final class CinematicCompatClientHooks {
             // If Easy Anvils changes its config API, preserve its default rendering behavior.
         }
 
+        try {
+            ClassLoader loader = CinematicCompatClientHooks.class.getClassLoader();
+            Class<?> jadeOverlayClass = Class.forName("snownee.jade.overlay.OverlayRenderer", false, loader);
+            jadeClearStateMethod = jadeOverlayClass.getMethod("clearState");
+            jadeShownField = jadeOverlayClass.getField("shown");
+            jadeAlphaField = jadeOverlayClass.getField("alpha");
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // Jade is optional; its overlay state bridge is unavailable when Jade is not installed.
+        }
+
         ACTIVE_METHOD = activeMethod;
         STATION_FIELD = stationField;
         STATION_POS_FIELD = stationPosField;
@@ -93,6 +109,9 @@ public final class CinematicCompatClientHooks {
         EASY_ANVILS_CONFIG_GET_METHOD = easyAnvilsConfigGetMethod;
         EASY_ANVILS_CONFIG_FIELD = easyAnvilsConfigField;
         EASY_ANVILS_RENDER_CONTENTS_FIELD = easyAnvilsRenderContentsField;
+        JADE_CLEAR_STATE_METHOD = jadeClearStateMethod;
+        JADE_SHOWN_FIELD = jadeShownField;
+        JADE_ALPHA_FIELD = jadeAlphaField;
     }
 
     private CinematicCompatClientHooks() {
@@ -104,6 +123,31 @@ public final class CinematicCompatClientHooks {
             return Boolean.TRUE.equals(ACTIVE_METHOD.invoke(null));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             return false;
+        }
+    }
+
+    /**
+     * Clears Jade's retained tooltip and visibility state while a cinematic scene hides its overlay.
+     * The reflection bridge keeps Jade an optional client-side integration.
+     */
+    public static void clearJadeOverlayState() {
+        if (JADE_CLEAR_STATE_METHOD != null) {
+            try {
+                JADE_CLEAR_STATE_METHOD.invoke(null);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                // Keep rendering compatibility even if Jade changes its internal state API.
+            }
+        }
+
+        try {
+            if (JADE_SHOWN_FIELD != null) {
+                JADE_SHOWN_FIELD.setBoolean(null, false);
+            }
+            if (JADE_ALPHA_FIELD != null) {
+                JADE_ALPHA_FIELD.setFloat(null, 0.0f);
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // The render hook still cancels Jade's overlay if its optional state fields change.
         }
     }
 

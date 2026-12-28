@@ -32,6 +32,8 @@
     "CarvedShelfModelsMixin",
     "CarvedOpenBookTextureMixin",
     "CombatRollHudMixin",
+    "AnimatedHeartsHudMixin",
+    "JadeOverlayMixin",
     "EmiItemStackSerializerMixin",
     "EmiReloadCompletionMixin",
     "CinematicFieldGuideEmiRefreshMixin",

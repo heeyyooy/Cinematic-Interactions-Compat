@@ -17,6 +17,8 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Amendments** — lectern compatibility.
 - **Accessible Step 2.4.0+** — temporarily suppresses its custom step-height attribute while a Cinematic Interactions scene is active.
 - **Combat Roll** — hides its cooldown HUD widget while a Cinematic Interactions station scene is active.
+- **Animated Hearts 2.4.0+** — hides its custom heart HUD layer throughout Cinematic Interactions scenes.
+- **Jade 15.11.0+** — hides the entire Jade tooltip overlay throughout the intro, interaction and outro phases.
 - **Spatial GUI 1.13.2+** — compatibility for the internal scene screen and ALT free-look mouse capture; normal inventory and container screens remain handled by Spatial GUI.
 - **EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+** — keeps the Cinematic Interactions field guide populated with vanilla crafting-table recipes when using EMI through TMRV's JEI compatibility API.
 - **Entity Model Features (EMF)** — pauses player CEM/resource-pack animations only while a player is seated at a Cinematic Interactions campfire, allowing the mod's seated pose to remain visible. Animations resume automatically when the campfire session ends.
@@ -45,6 +47,14 @@ Easy Anvils can remain installed alongside Goety. Its block conversion targets v
 ### Combat Roll
 
 When Combat Roll is installed, its cooldown indicator and keybind HUD are hidden during any active Cinematic Interactions scene. The rest of the Minecraft HUD remains visible, and Combat Roll's HUD returns when the scene ends.
+
+### Animated Hearts and Jade
+
+During every active Cinematic Interactions scene, the addon suppresses Animated Hearts' replacement health layer, including its AppleSkin health-restored layer, and cancels Jade's tooltip render pass. Jade's lingering tooltip and visibility state are cleared while the scene is active, preventing a stale tooltip from remaining visible or reappearing during the intro or outro. Both HUD integrations return after the scene has fully finished. Both mods are optional.
+
+### Animated Hearts и Jade
+
+Во время любой активной сцены Cinematic Interactions аддон отключает собственный слой сердец Animated Hearts, включая слой восстановления здоровья AppleSkin, и полностью отменяет проход отрисовки подсказки Jade. Состояние отложенной подсказки Jade и её видимости очищается на время сцены: старый тултип не остаётся на экране и не появляется во время вступления или завершения анимации. Оба HUD-мода возвращаются после полного завершения сцены. Оба мода необязательны.
 
 ### Spatial GUI
 
@@ -97,6 +107,8 @@ MIT. See [LICENSE](LICENSE).
 - **Amendments** — совместимость с кафедрами.
 - **Accessible Step 2.4.0+** — временно отключает собственное повышение высоты шага на время сцены Cinematic Interactions.
 - **Combat Roll** — скрытие индикатора перезарядки и клавиши переката на время активной сцены Cinematic Interactions.
+- **Animated Hearts 2.4.0+** — скрытие кастомного слоя сердец на всём протяжении сцены Cinematic Interactions.
+- **Jade 15.11.0+** — полное скрытие подсказки Jade на этапах приближения, взаимодействия и завершения сцены.
 - **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
 - **EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
 - **Entity Model Features (EMF)** — временно приостанавливает CEM-анимации игрока из ресурспаков только во время посадки у костра Cinematic Interactions, чтобы отображалась правильная сидячая поза. После завершения сцены анимации автоматически возобновляются.

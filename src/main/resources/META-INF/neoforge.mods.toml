@@ -10,7 +10,7 @@ logoFile = "icon.png"
 authors = "heeyyooy"
 description = '''
 Unofficial NeoForge compatibility addon for Cinematic Interactions 0.18.30 on Minecraft 1.21.1.
-Provides integrations for Easy Magic, Easy Anvils, Goety, Combat Roll, Carved Wood, Every Compat, Quark, Caverns & Chasms, Amendments, Runes, the vanilla Fletching Table, Spatial GUI, and EMI through TooManyRecipeViewers.
+Provides integrations for Easy Magic, Easy Anvils, Goety, Combat Roll, Animated Hearts, Jade, Carved Wood, Every Compat, Quark, Caverns & Chasms, Amendments, Runes, the vanilla Fletching Table, Spatial GUI, and EMI through TooManyRecipeViewers.
 '''
 
 [[dependencies.cinematiccompat]]
@@ -59,6 +59,20 @@ side = "BOTH"
 modId = "combat_roll"
 type = "optional"
 versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.cinematiccompat]]
+modId = "animatedhearts"
+type = "optional"
+versionRange = "[2.4.0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.cinematiccompat]]
+modId = "jade"
+type = "optional"
+versionRange = "[15.11.0,)"
 ordering = "AFTER"
 side = "CLIENT"
 
