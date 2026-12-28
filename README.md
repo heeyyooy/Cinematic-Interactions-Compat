@@ -52,10 +52,6 @@ When Combat Roll is installed, its cooldown indicator and keybind HUD are hidden
 
 During every active Cinematic Interactions scene, the addon suppresses Animated Hearts' replacement health layer, including its AppleSkin health-restored layer, and cancels Jade's tooltip render pass. Jade's lingering tooltip and visibility state are cleared while the scene is active, preventing a stale tooltip from remaining visible or reappearing during the intro or outro. Both HUD integrations return after the scene has fully finished. Both mods are optional.
 
-### Animated Hearts и Jade
-
-Во время любой активной сцены Cinematic Interactions аддон отключает собственный слой сердец Animated Hearts, включая слой восстановления здоровья AppleSkin, и полностью отменяет проход отрисовки подсказки Jade. Состояние отложенной подсказки Jade и её видимости очищается на время сцены: старый тултип не остаётся на экране и не появляется во время вступления или завершения анимации. Оба HUD-мода возвращаются после полного завершения сцены. Оба мода необязательны.
-
 ### Spatial GUI
 
 With Spatial GUI 1.13.2 or newer installed, its screen renderer skips Cinematic Interactions' internal `SceneScreen`. While ALT free-look is active, the addon also prevents Spatial GUI from releasing the mouse. This preserves the hidden cursor and unrestricted 360-degree camera rotation without disabling Spatial GUI for normal inventories or containers.
@@ -137,6 +133,10 @@ Easy Anvils можно устанавливать одновременно с Go
 ### Combat Roll
 
 Если установлен Combat Roll, индикатор перекатов и подсказка клавиши скрываются на время любой активной сцены Cinematic Interactions. Остальные элементы HUD Minecraft остаются видимыми. После завершения сцены HUD Combat Roll возвращается.
+
+### Animated Hearts и Jade
+
+Во время любой активной сцены Cinematic Interactions аддон отключает собственный слой сердец Animated Hearts, включая слой восстановления здоровья AppleSkin, и полностью отменяет проход отрисовки подсказки Jade. Состояние отложенной подсказки Jade и её видимости очищается на время сцены: старый тултип не остаётся на экране и не появляется во время вступления или завершения анимации. Оба HUD-мода возвращаются после полного завершения сцены. Оба мода необязательны.
 
 ### Spatial GUI
 
