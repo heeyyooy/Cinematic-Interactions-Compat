@@ -4,6 +4,9 @@
   "package": "ru.heeyyooy.cinematiccompat.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CampfireBlockEntityAccessor",
+    "CampfireBlockEntityCookedFoodMixin",
+    "CampfireActionsCookedFoodMixin",
     "StationKindCompatMixin",
     "TableGridCompatMixin",
     "MenuActionsLecternDataMixin",
