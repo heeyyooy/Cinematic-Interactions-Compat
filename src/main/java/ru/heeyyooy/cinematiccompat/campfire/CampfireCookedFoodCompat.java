@@ -83,7 +83,7 @@ public final class CampfireCookedFoodCompat {
         }
 
         if (pending.campfire() != campfire
-                || pending.slot() != slot
+                || (pending.slot() >= 0 && pending.slot() != slot)
                 || !(replacement instanceof ItemStack requested)
                 || !requested.isEmpty()
                 || slot < 0
