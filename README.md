@@ -30,6 +30,11 @@ All mods except Cinematic Interactions are optional. Install only the integratio
 
 When EMF is installed, the addon registers an EMF pause condition for player models whose Cinematic Interactions station state is `CAMPFIRE`. This prevents Player Extension X Just Expressions and other EMF CEM animations from overriding the campfire's seated pose. The condition also covers other players rendered on the client. EMF is not disabled, non-player models and other station scenes are unaffected, and each player's CEM animations resume automatically when their campfire session ends. The integration uses EMF's optional pause-condition API and does not change resource-pack files or EMF settings.
 
+
+### Campfire cooked food
+
+During an active Cinematic Interactions campfire scene, completed campfire recipes stay in their original slots instead of being dropped as loose items. The cooked food remains visible on the campfire and can be clicked to take it into the player's hand (the cursor must be empty). Outside the campfire scene, vanilla campfire drops are unchanged. This works for both vanilla cooking ticks and Cinematic Interactions' stalled-slot cooking fallback.
+
 ### CineCreate coexistence
 
 When CineCreate is installed, the compatibility addon skips both the common station registrations and the client scene registrations from Create Cinematic Interactions for `create:hand_crank` and Create valve handles. Cinematic Interactions allows only one add-on station per block, so CineCreate owns these overlapping scenes. Toolboxes, schematic stations, package ports, the redstone requester and the other non-overlapping Create Cinematic Interactions stations are still registered normally. Without CineCreate, no registrations are skipped.
@@ -115,6 +120,11 @@ MIT. See [LICENSE](LICENSE).
 ### Сидячая поза у костра и EMF
 
 Если установлен EMF, аддон регистрирует условие приостановки CEM-анимаций для игроков, у которых Cinematic Interactions сообщает состояние станции `CAMPFIRE`. Благодаря этому Player Extension X Just Expressions и другие EMF-анимации модели игрока не перекрывают сидячую позу у костра. Исправление действует и на других игроков, отображаемых клиентом. Сам EMF не отключается, модели неигровых существ и остальные сцены не затрагиваются. После завершения сессии у костра CEM-анимации соответствующего игрока автоматически возобновляются. Используется необязательный API EMF для условий паузы; файлы ресурспака и настройки EMF не меняются.
+
+
+### Готовая еда на костре
+
+Во время активной сцены костра Cinematic Interactions приготовленные блюда остаются в своих слотах вместо выбрасывания на землю. Еда остаётся видимой на костре; её можно нажать, чтобы забрать в руку (рука/курсор должны быть пустыми). Вне сцены костра стандартное поведение ванильного костра не меняется. Исправление охватывает как обычное приготовление Minecraft, так и резервный механизм приготовления Cinematic Interactions при остановке прогресса.
 
 ### Совместимость с CineCreate
 
