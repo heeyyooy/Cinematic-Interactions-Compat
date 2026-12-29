@@ -42,7 +42,7 @@ public abstract class CampfireBlockEntityCookedFoodMixin {
                 cookingLevel,
                 pos,
                 campfire,
-                cinematiccompat$findCompletedSlot(campfire, cookedStack),
+                -1,
                 cookedStack
         )) {
             Containers.dropItemStack(dropLevel, x, y, z, cookedStack);
@@ -69,30 +69,4 @@ public abstract class CampfireBlockEntityCookedFoodMixin {
         return CampfireCookedFoodCompat.keepCookedResult(items, slot, replacement, campfire);
     }
 
-    /**
-     * Vanilla's drop call does not receive the slot index. Find the slot whose
-     * current cooking recipe produces this exact stack and is already complete.
-     */
-    private static int cinematiccompat$findCompletedSlot(
-            CampfireBlockEntity campfire,
-            ItemStack cookedStack
-    ) {
-        CampfireBlockEntityAccessor access = (CampfireBlockEntityAccessor) campfire;
-        int[] progress = access.cinematiccompat$getCookingProgress();
-        int[] time = access.cinematiccompat$getCookingTime();
-        NonNullList<ItemStack> items = campfire.getItems();
-
-        for (int i = 0; i < items.size(); i++) {
-            if (i < progress.length && i < time.length
-                    && time[i] > 0 && progress[i] >= time[i]
-                    && !items.get(i).isEmpty()) {
-                // In vanilla cookTick the item in this slot is the input, while
-                // the supplied stack is the recipe output. Several completed
-                // slots can share an output; the first matching completed slot
-                // is captured and the immediate clear operation uses that slot.
-                return i;
-            }
-        }
-        return -1;
-    }
 }
