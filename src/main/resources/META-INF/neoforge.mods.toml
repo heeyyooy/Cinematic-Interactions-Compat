@@ -93,7 +93,7 @@ side = "CLIENT"
 [[dependencies.cinematiccompat]]
 modId = "toomanyrecipeviewers"
 type = "optional"
-versionRange = "[0.9.4,)"
+versionRange = "[0.9.0,)"
 ordering = "AFTER"
 side = "CLIENT"
 
