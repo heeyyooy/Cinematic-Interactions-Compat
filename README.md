@@ -20,7 +20,7 @@ Unofficial NeoForge compatibility addon for **Cinematic Interactions 0.18.30** o
 - **Animated Hearts 2.4.0+** — hides its custom heart HUD layer throughout Cinematic Interactions scenes.
 - **Jade 15.11.0+** — hides the entire Jade tooltip overlay throughout the intro, interaction and outro phases.
 - **Spatial GUI 1.13.2+** — compatibility for the internal scene screen and ALT free-look mouse capture; normal inventory and container screens remain handled by Spatial GUI.
-- **EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+** — keeps the Cinematic Interactions field guide populated with vanilla crafting-table recipes when using EMI through TMRV's JEI compatibility API.
+- **EMI 1.1.24+ and TooManyRecipeViewers 0.9.0+** — keeps the Cinematic Interactions field guide populated with vanilla crafting-table recipes when using EMI through TMRV's JEI compatibility API.
 - **Entity Model Features (EMF)** — pauses player CEM/resource-pack animations only while a player is seated at a Cinematic Interactions campfire, allowing the mod's seated pose to remain visible. Animations resume automatically when the campfire session ends.
 - **CineCreate 0.1.1** — prevents duplicate station registration when it is installed alongside Create Cinematic Interactions 2.1.0. CineCreate keeps ownership of the overlapping Create hand crank and valve handles; the other Create Cinematic Interactions stations remain available.
 
@@ -63,7 +63,7 @@ With Spatial GUI 1.13.2 or newer installed, its screen renderer skips Cinematic 
 
 ### EMI and TooManyRecipeViewers
 
-With EMI 1.1.24+ and TooManyRecipeViewers 0.9.4+ installed, the addon merges workstation-linked recipes read directly from EMI's recipe manager with the recipes already discovered by Cinematic Interactions through TMRV/JEI. This preserves modded categories visible to the original viewer even when they do not publish an EMI workstation ingredient, while also adding recipes created natively by EMI. The guide keeps its own book layout, shows crafting ingredients and outputs, and opens the corresponding EMI recipe when requested. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup. The addon guards EMI's item-stack deserializer against saved identifiers that are no longer present in the item registry. It also refreshes the field guide after each completed EMI recipe reload, so a temporary empty recipe manager cannot leave the guide showing a stale empty list.
+With EMI 1.1.24+ and TooManyRecipeViewers 0.9.0+ installed, the addon merges workstation-linked recipes read directly from EMI's recipe manager with the recipes already discovered by Cinematic Interactions through TMRV/JEI. This preserves modded categories visible to the original viewer even when they do not publish an EMI workstation ingredient, while also adding recipes created natively by EMI. The guide keeps its own book layout, shows crafting ingredients and outputs, and opens the corresponding EMI recipe when requested. The guide continues to use the recipe viewer adapter supplied by Cinematic Interactions; no standalone JEI installation is required for this setup. The addon guards EMI's item-stack deserializer against saved identifiers that are no longer present in the item registry. It also refreshes the field guide after each completed EMI recipe reload, so a temporary empty recipe manager cannot leave the guide showing a stale empty list.
 
 ## Build
 
@@ -111,7 +111,7 @@ MIT. See [LICENSE](LICENSE).
 - **Animated Hearts 2.4.0+** — скрытие кастомного слоя сердец на всём протяжении сцены Cinematic Interactions.
 - **Jade 15.11.0+** — полное скрытие подсказки Jade на этапах приближения, взаимодействия и завершения сцены.
 - **Spatial GUI 1.13.2+** — совместимость с внутренним экраном сцены и захватом мыши при свободном обзоре через ALT; обычные инвентари и контейнеры по-прежнему обрабатываются Spatial GUI.
-- **EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
+- **EMI 1.1.24+ и TooManyRecipeViewers 0.9.0+** — отображение стандартных рецептов верстака в полевом справочнике Cinematic Interactions при использовании EMI через JEI-совместимый API TMRV.
 - **Entity Model Features (EMF)** — временно приостанавливает CEM-анимации игрока из ресурспаков только во время посадки у костра Cinematic Interactions, чтобы отображалась правильная сидячая поза. После завершения сцены анимации автоматически возобновляются.
 - **CineCreate 0.1.1** — предотвращает повторную регистрацию станций при совместной установке с Create Cinematic Interactions 2.1.0. Перекрывающиеся блоки Create — ручной кривошип и вентильные рукоятки — остаются за CineCreate; остальные станции Create Cinematic Interactions продолжают работать.
 
@@ -154,7 +154,7 @@ Easy Anvils можно устанавливать одновременно с Go
 
 ### EMI и TooManyRecipeViewers
 
-При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.4+ аддон объединяет рецепты рабочих станций из менеджера EMI с рецептами, которые Cinematic Interactions уже нашёл через TMRV/JEI. Это сохраняет категории модов, доступные штатному просмотрщику, даже если они не публикуют рабочую станцию в EMI, и одновременно добавляет рецепты, созданные непосредственно EMI. Книга сохраняет своё оформление, показывает ингредиенты и результат крафта, а по нажатию открывает соответствующий рецепт EMI. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется. Аддон защищает десериализатор предметов EMI от сохранённых идентификаторов, которых больше нет в реестре. Кроме того, после каждой завершённой перезагрузки рецептов EMI справочник обновляет список предметов и рецепты, поэтому временно пустой менеджер рецептов не оставляет пустой список до следующего открытия станции.
+При установленных EMI 1.1.24+ и TooManyRecipeViewers 0.9.0+ аддон объединяет рецепты рабочих станций из менеджера EMI с рецептами, которые Cinematic Interactions уже нашёл через TMRV/JEI. Это сохраняет категории модов, доступные штатному просмотрщику, даже если они не публикуют рабочую станцию в EMI, и одновременно добавляет рецепты, созданные непосредственно EMI. Книга сохраняет своё оформление, показывает ингредиенты и результат крафта, а по нажатию открывает соответствующий рецепт EMI. Используется встроенный адаптер просмотрщика рецептов Cinematic Interactions через TMRV; отдельно устанавливать JEI для этой связки не требуется. Аддон защищает десериализатор предметов EMI от сохранённых идентификаторов, которых больше нет в реестре. Кроме того, после каждой завершённой перезагрузки рецептов EMI справочник обновляет список предметов и рецепты, поэтому временно пустой менеджер рецептов не оставляет пустой список до следующего открытия станции.
 
 ## Сборка
 
